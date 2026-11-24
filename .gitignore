@@ -14,3 +14,17 @@ main.pdf
 # biblio.bib is generated from biblio.tex (filecontents*) on every compile;
 # un-ignore it if the .bib is ever maintained directly
 biblio.bib
+
+# SemEval-2018 data: its terms of use forbid redistribution, so it is never
+# committed. Rebuild locally with `python prepare_data.py` (see DATA_GUIDE.md).
+semeval2018_task1/
+SemEval2018-Task1-all-data/
+spanemo_data/
+*.arrow
+
+# Python / experiment outputs
+__pycache__/
+out/
+
+# macOS
+.DS_Store
