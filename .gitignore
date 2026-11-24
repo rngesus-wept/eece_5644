@@ -1,3 +1,16 @@
 *.log
 *.aux
 main.pdf
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+
+# biblio.bib is generated from biblio.tex (filecontents*) on every compile;
+# un-ignore it if the .bib is ever maintained directly
+biblio.bib
