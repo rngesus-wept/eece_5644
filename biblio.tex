@@ -1,0 +1,146 @@
+%% biblio.tex — bibliography database for the EECE 5644 final paper.
+%%
+%% The filecontents* block below writes these BibTeX entries to biblio.bib
+%% each time the paper compiles (main.tex does \input{biblio} in its
+%% preamble), and cites that database at the end via \bibliography{biblio},
+%% so the bibliography lives in this one file.
+%% Add entries here in standard BibTeX form; a Zotero/Mendeley/BibLaTeX
+%% export can be pasted in directly. Build with latexmk -pdf main
+%% (or pdflatex main, then bibtex main, then pdflatex main twice).
+%%
+%% Author lists: the MLA sources wrote "et al.", which hides the remaining
+%% names — those entries carry "and others" until the full lists are filled
+%% in from the ACL Anthology pages. Titles are double-braced so acronyms
+%% keep their capitals in any bibliography style.
+
+\begin{filecontents*}[overwrite]{biblio.bib}
+
+@inproceedings{alhuzali2021spanemo,
+  title     = {{SpanEmo: Casting Multi-Label Emotion Classification as Span-Prediction}},
+  author    = {Alhuzali, Hassan and Ananiadou, Sophia},
+  booktitle = {Proceedings of the 16th Conference of the European Chapter of the Association for Computational Linguistics: Main Volume},
+  publisher = {Association for Computational Linguistics},
+  pages     = {1573--1584},
+  year      = {2021},
+}
+
+@inproceedings{antypas2023supertweeteval,
+  title     = {{SuperTweetEval: A Challenging, Unified and Heterogeneous Benchmark for Social Media NLP Research}},
+  author    = {Antypas, Dimosthenis and others},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2023},
+  publisher = {Association for Computational Linguistics},
+  pages     = {12590--12607},
+  year      = {2023},
+}
+
+@inproceedings{barbieri2020tweeteval,
+  title     = {{TweetEval: Unified Benchmark and Comparative Evaluation for Tweet Classification}},
+  author    = {Barbieri, Francesco and others},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2020},
+  publisher = {Association for Computational Linguistics},
+  pages     = {1644--1650},
+  year      = {2020},
+}
+
+@inproceedings{baziotis2018ntuaslp,
+  title     = {{NTUA-SLP at SemEval-2018 Task 1: Predicting Affective Content in Tweets with Deep Attentive RNNs and Transfer Learning}},
+  author    = {Baziotis, Christos and others},
+  booktitle = {Proceedings of the 12th International Workshop on Semantic Evaluation},
+  publisher = {Association for Computational Linguistics},
+  pages     = {245--255},
+  year      = {2018},
+}
+
+@misc{cuoghi2021kaggle,
+  title        = {{Twitter Sentiment Analysis with BERT vs RoBERTa}},
+  author       = {Cuoghi, Ludovico},
+  year         = {2021},
+  howpublished = {Kaggle},
+  url          = {https://www.kaggle.com/code/ludovicocuoghi/twitter-sentiment-analysis-with-bert-vs-roberta},
+  note         = {Accessed: 2026-11-04},
+}
+
+@misc{liaw2018tune,
+  title        = {{Tune: A Research Platform for Distributed Model Selection and Training}},
+  author       = {Liaw, Richard and others},
+  year         = {2018},
+  howpublished = {arXiv preprint arXiv:1807.05118},
+  url          = {https://arxiv.org/abs/1807.05118},
+}
+
+@misc{liu2019roberta,
+  title        = {{RoBERTa: A Robustly Optimized BERT Pretraining Approach}},
+  author       = {Liu, Yinhan and others},
+  year         = {2019},
+  howpublished = {arXiv preprint arXiv:1907.11692},
+  url          = {https://arxiv.org/abs/1907.11692},
+}
+
+@inproceedings{loureiro2022timelms,
+  title     = {{TimeLMs: Diachronic Language Models from Twitter}},
+  author    = {Loureiro, Daniel and others},
+  booktitle = {Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics: System Demonstrations},
+  publisher = {Association for Computational Linguistics},
+  pages     = {251--260},
+  year      = {2022},
+}
+
+@inproceedings{meisheri2018tcs,
+  title     = {{TCS Research at SemEval-2018 Task 1: Learning Robust Representations Using Multi-Attention Architecture}},
+  author    = {Meisheri, Hardik and Dey, Lipika},
+  booktitle = {Proceedings of the 12th International Workshop on Semantic Evaluation},
+  publisher = {Association for Computational Linguistics},
+  pages     = {291--299},
+  year      = {2018},
+  doi       = {10.18653/v1/S18-1043},
+}
+
+@inproceedings{mohammad2018semeval,
+  title     = {{SemEval-2018 Task 1: Affect in Tweets}},
+  author    = {Mohammad, Saif M. and others},
+  booktitle = {Proceedings of the 12th International Workshop on Semantic Evaluation},
+  publisher = {Association for Computational Linguistics},
+  pages     = {1--17},
+  year      = {2018},
+  doi       = {10.18653/v1/S18-1001},
+}
+
+@inproceedings{nguyen2020bertweet,
+  title     = {{BERTweet: A Pre-Trained Language Model for English Tweets}},
+  author    = {Nguyen, Dat Quoc and others},
+  booktitle = {Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing: System Demonstrations},
+  publisher = {Association for Computational Linguistics},
+  pages     = {9--14},
+  year      = {2020},
+}
+
+@inproceedings{park2018plusemo2vec,
+  title     = {{PlusEmo2Vec at SemEval-2018 Task 1: Exploiting Emotion Knowledge from Emoji and \#Hashtags}},
+  author    = {Park, Ji Ho and others},
+  booktitle = {Proceedings of the 12th International Workshop on Semantic Evaluation},
+  publisher = {Association for Computational Linguistics},
+  pages     = {264--272},
+  year      = {2018},
+  doi       = {10.18653/v1/S18-1039},
+}
+
+@inproceedings{wolf2020transformers,
+  title     = {{Transformers: State-of-the-Art Natural Language Processing}},
+  author    = {Wolf, Thomas and others},
+  booktitle = {Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing: System Demonstrations},
+  publisher = {Association for Computational Linguistics},
+  pages     = {38--45},
+  year      = {2020},
+}
+
+@inproceedings{zhang2024sentiment,
+  title     = {{Sentiment Analysis in the Era of Large Language Models: A Reality Check}},
+  author    = {Zhang, Wenxuan and others},
+  booktitle = {Findings of the Association for Computational Linguistics: NAACL 2024},
+  publisher = {Association for Computational Linguistics},
+  pages     = {3881--3906},
+  year      = {2024},
+  url       = {https://aclanthology.org/2024.findings-naacl.246},
+}
+
+\end{filecontents*}

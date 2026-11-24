@@ -1,0 +1,127 @@
+% ---------- math and fonts ----------
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext}
+\usepackage{newpxmath}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{microtype}
+\renewcommand{\baselinestretch}{1.05}
+
+% ---------- lists, figures, tables ----------
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{subcaption}
+\usepackage{cancel}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, matrix, positioning, backgrounds}
+
+% ---------- color and links ----------
+\usepackage[dvipsnames]{xcolor}
+\definecolor{DarkGreen}{rgb}{0.15,0.5,0.15}
+\definecolor{DarkRed}{rgb}{0.6,0.2,0.2}
+\definecolor{DarkBlue}{rgb}{0.2,0.2,0.6}
+\definecolor{DarkPurple}{rgb}{0.4,0.2,0.4}
+
+\usepackage[round]{natbib} % \citep/\citet author-year citations
+\usepackage[pdftex]{hyperref}
+\hypersetup{
+  linktocpage=true,
+  colorlinks=true,         % false: boxed links; true: colored links
+  linkcolor=DarkBlue,      % internal links
+  citecolor=DarkBlue,      % links to the bibliography
+  urlcolor=DarkBlue,       % external links
+}
+\pdfstringdefDisableCommands{\let\hfill\space}
+
+% text-font helpers
+\DeclareTextFontCommand{\texttl}{\ttfamily\fontseries{l}\selectfont}
+\DeclareTextFontCommand{\texttm}{\ttfamily\fontseries{m}\selectfont}
+\DeclareTextFontCommand{\texttb}{\ttfamily\fontseries{b}\selectfont}
+
+% ---------- enclosure macros ----------
+\NewDocumentCommand{\paren}{o m}{%
+  \ensuremath{%
+    \IfValueTF{#1}{#1\!\left({#2}\right)%
+    }{\left( {#2} \right)}%
+  }%
+}
+\RenewDocumentCommand{\sb}{o m}{%
+  \ensuremath{%
+    \IfValueTF{#1}{#1\!\left[{#2}\right]%
+    }{\left[ {#2} \right]}%
+  }%
+}
+\newcommand{\cb}[1]{\ensuremath{\left\{ {#1} \right\}}}
+\newcommand{\ab}[1]{\ensuremath{\left\langle {#1} \right\rangle}}
+
+\renewcommand{\epsilon}{\varepsilon}
+\renewcommand{\emptyset}{\varnothing}
+
+% ---------- probability macros ----------
+\newcommand{\ex}[2]{{\ifx&#1& \mathbb{E} \else \underset{#1}{\mathbb{E}} \fi \left[#2\right]}}
+\newcommand{\pr}[2]{{\ifx&#1& \mathbb{P} \else \underset{#1}{\mathbb{P}} \fi \left[#2\right]}}
+\newcommand{\var}[2]{{\ifx&#1& \mathrm{Var} \else \underset{#1}{\mathrm{Var}} \fi \left[#2\right]}}
+\newcommand{\dd}[1]{\frac{\mathrm{d}}{\mathrm{d}{#1}}}
+\newcommand{\given}{\ensuremath{\ \big|\ }}
+\newcommand{\Cov}{\text{Cov}}
+\newcommand{\ind}[1]{\mathbb{I}\{#1\}}
+
+% ---------- notation ----------
+\newcommand{\card}[1]{\left| #1 \right|}
+\newcommand{\set}[1]{\left\{#1\right\}}
+\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\newcommand{\eqand}{\qquad \textrm{and} \qquad}
+\renewcommand{\vec}[1]{\boldsymbol{#1}}
+\newcommand{\T}{^{\top}}
+
+% blackboard letters
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\bP}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+
+% calligraphic letters
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cQ}{\mathcal{Q}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\cZ}{\mathcal{Z}}
+
+% ---------- theorem environments ----------
+% one shared counter, numbered within sections
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{fact}[thm]{Fact}
+\newtheorem{clm}[thm]{Claim}
+\newtheorem{rem}[thm]{Remark}
+\newtheorem{coro}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{conj}[thm]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
