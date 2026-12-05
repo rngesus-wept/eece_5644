@@ -92,7 +92,19 @@ def main():
         if not os.path.exists(zip_path):
             os.makedirs(os.path.dirname(zip_path), exist_ok=True)
             print(f"Downloading {URL}")
-            urllib.request.urlretrieve(URL, zip_path)
+            # saifmohammad.com answers both the default Python-urllib
+            # User-Agent and a bare "Mozilla/5.0" with 406; send a realistic
+            # browser-like one.
+            req = urllib.request.Request(
+                URL,
+                headers={
+                    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) "
+                    "AppleWebKit/537.36 (KHTML, like Gecko) "
+                    "Chrome/120.0.0.0 Safari/537.36"
+                },
+            )
+            with urllib.request.urlopen(req, timeout=120) as r, open(zip_path, "wb") as f:
+                f.write(r.read())
 
     out = args.out or os.path.join(HERE, "semeval2018_task1", f"subtask5.{LANGS[args.lang].lower()}")
     with zipfile.ZipFile(zip_path) as zf:
