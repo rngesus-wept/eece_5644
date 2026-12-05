@@ -28,3 +28,7 @@ out/
 
 # macOS
 .DS_Store
+
+# pipenv virtual environment configuration  -charles
+Pipfile
+Pipfile.lock
