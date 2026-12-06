@@ -32,3 +32,6 @@ out/
 # pipenv virtual environment configuration  -charles
 Pipfile
 Pipfile.lock
+
+# an input that I suspect everyone will need to extract on their own anyway
+glove.6B.300d.txt
