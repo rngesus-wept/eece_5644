@@ -3,6 +3,9 @@
 import argparse
 import os
 
+import torch
+import torch.nn as nn
+
 from semeval_data import EMOTIONS, load_splits
 
 
@@ -21,11 +24,30 @@ def describe(splits):
     print()
 
 
+def build_embeddings(texts, cache=None):
+    """Pull embeddings for the input texts from cache, or create and cache them."""
+    # Pull as many embeddings as possible from the cache, if it exists
+
+    # For any texts without an embedding, compute one and append it to the cache
+
+
+
 def main(config):
     splits = load_splits()  # keys: 'train', 'validation', 'test'
     describe(splits)
     training_texts, training_labels = splits['train']
 
+    embeddings = build_embeddings(training_texts, cache=config['embed-cache'])
+
+    last_epoch_with_update = -1
+    for epoch in range(config['epochs']):
+        changed = train()
+        if changed:
+            last_epoch_with_update = epoch
+        else:
+            if epoch - last_epoch_with_update >= config['patience']:
+                break
+    print('done training!')
 
 
 if __name__ == '__main__':
