@@ -28,45 +28,41 @@ def describe(splits):
     print()
 
 
-def build_embeddings(texts, config):
-    """Pull embeddings for the input texts from cache and fill in missing ones."""
+def load_embeddings(config):
+    """Load embeddings from cache or compute them from GloVe dump."""
     if os.path.exists(config['embed-cache']):
         cache = np.load(config['embed-cache'])
-        embeddings, vocab = cache['embeddings'], list(cache['vocab'])
-    else:
-        embeddings = np.zeros((0, GLOVE_DIM), dtype=np.float32)
-        vocab = ['<pad>', '<unk>']
+        vocab, embeddings = cache['vocab'], cache['embeddings']
+        assert len(vocab) == embeddings.shape[0], (
+            f'Cache {config["embed-cache"]} contains {len(vocab)} tokens with '
+            f'{embeddings.shape[0]} embeddings; delete {config["embed-cache"]} '
+            'to regenerate.')
+        assert GLOVE_DIM == embeddings.shape[1], (
+            f'Cache {config["embed-cache"]} contains vectors of unexpected size'
+            f' {embedings.shape[1]} (expected {GLOVE_DIM}; delete '
+            f'{config["embed-cache"]} to regenerate.')
+        index_for_token = {token: idx for idx, token in enumerate(vocab)}
+        return index_for_token, embeddings
+
+    print(f'No embedding cache found at {config["embed-cache"]}')
+    print(f'Rebuilding from {config["glove"]}...')
+    vocab = ['<pad>', '<unk>']
+    embeddings = np.zeros((2, GLOVE_DIM), dtype=np.float32)
     index_for_token = {token: idx for idx, token in enumerate(vocab)}
 
-    # For any texts without an embedding, compute one and append it to the cache
-    new_tokens = dict()
-    for text in texts:
-        for token in tokenize(text):
-            if token not in index_for_token:
-                new_tokens[token] = None
-
+    rows = []
     with open(config['glove']) as f:
         for line in f:
             token, rest = line.split(' ', maxsplit=1)
-            if token in new_tokens:
-                new_tokens[token] = np.array(rest.split(), dtype=np.float32)
-
-    if new_tokens:
-        unknown_token_count = 0
-        new_token_count = len(new_tokens)
-        for token in sorted(new_tokens):
-            if (vec := new_tokens[token]) is not None:
-                index_for_token[token] = len(vocab)
-                vocab.append(token)
-                embeddings = np.vstack([embeddings, vec])
-            else:
-                print(f'Encountered token {token!r} with no embedding; treating as unknown')
-                unknown_token_count += 1
-        if unknown_token_count > 0:
-            print(f'Failed to embed {unknown_token_count} distinct tokens '
-                  f'out of {new_token_count} new, {len(vocab)} total')
-
-    return vocab, embeddings
+            index_for_token[token] = len(vocab)
+            vocab.append(token)
+            rows.append(np.array(rest.split(), dtype=np.float32))
+    print(f'  ... read {len(rows)} embeddings from {config["glove"]}')
+    embeddings = np.concatenate([embeddings, np.stack(rows)])
+    np.savez_compressed(config['embed-cache'],
+                        embeddings=embeddings,
+                        vocab=np.array(vocab))
+    return index_for_token, embeddings
 
 
 def main(config):
