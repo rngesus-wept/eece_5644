@@ -1,6 +1,7 @@
 """Train and evaluate BiLSTM on SemEval-2018 Task 1 E-c."""
 
 import argparse
+from collections import Counter
 import os
 
 import numpy as np
@@ -65,12 +66,40 @@ def load_embeddings(config):
     return index_for_token, embeddings
 
 
+def tokenize(text):
+    """Split an input text into pieces. This is just a split; no embedding math yet."""
+    return text.lower().split()
+
+
+def to_token_ids(texts: list, index_for_token: dict[str, int], unknown_id=1):
+    result, tokens_total, tokens_missed, missed_tokens = [], 0, 0, Counter()
+    for text in texts:
+        tokens = tokenize(text)
+        row = []
+        for token in tokens:
+            tokens_total += 1
+            if token in index_for_token:
+                row.append(index_for_token[token])
+            else:
+                row.append(unknown_id)
+                tokens_missed += 1
+                missed_tokens[token] += 1
+        result.append(row)
+    if tokens_missed:
+        print(f'Embedding miss on {tokens_missed} out of {tokens_total} '
+              f'tokens ({tokens_missed / tokens_total:.2%}).')
+        print(f'Most common: ')
+        for token, count in missed_tokens.most_common(20):
+            print(f'    {count} times: {token}')
+    return result
+
+
 def main(config):
     splits = load_splits()  # keys: 'train', 'validation', 'test'
     describe(splits)
     training_texts, training_labels = splits['train']
 
-    embeddings = build_embeddings(training_texts, cache=config['embed-cache'])
+    index_for_token, embeddings = load_embeddings(config)
 
     last_epoch_with_update = -1
     for epoch in range(config['epochs']):
