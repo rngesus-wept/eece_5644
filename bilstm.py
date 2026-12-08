@@ -3,11 +3,15 @@
 import argparse
 import os
 
+import numpy as np
 import torch
 import torch.nn as nn
 
 from semeval_data import EMOTIONS, load_splits
 
+
+GLOVE_DIM = 300  # just in case we need to reuse this code with a different
+                 # GloVE input
 
 def describe(splits):
     print(f"{'split':<11}{'rows':>6}{'neutral':>9}{'avg labels':>12}")
@@ -24,12 +28,45 @@ def describe(splits):
     print()
 
 
-def build_embeddings(texts, cache=None):
-    """Pull embeddings for the input texts from cache, or create and cache them."""
-    # Pull as many embeddings as possible from the cache, if it exists
+def build_embeddings(texts, config):
+    """Pull embeddings for the input texts from cache and fill in missing ones."""
+    if os.path.exists(config['embed-cache']):
+        cache = np.load(config['embed-cache'])
+        embeddings, vocab = cache['embeddings'], list(cache['vocab'])
+    else:
+        embeddings = np.zeros((0, GLOVE_DIM), dtype=np.float32)
+        vocab = ['<pad>', '<unk>']
+    index_for_token = {token: idx for idx, token in enumerate(vocab)}
 
     # For any texts without an embedding, compute one and append it to the cache
+    new_tokens = dict()
+    for text in texts:
+        for token in tokenize(text):
+            if token not in index_for_token:
+                new_tokens[token] = None
 
+    with open(config['glove']) as f:
+        for line in f:
+            token, rest = line.split(' ', maxsplit=1)
+            if token in new_tokens:
+                new_tokens[token] = np.array(rest.split(), dtype=np.float32)
+
+    if new_tokens:
+        unknown_token_count = 0
+        new_token_count = len(new_tokens)
+        for token in sorted(new_tokens):
+            if (vec := new_tokens[token]) is not None:
+                index_for_token[token] = len(vocab)
+                vocab.append(token)
+                embeddings = np.vstack([embeddings, vec])
+            else:
+                print(f'Encountered token {token!r} with no embedding; treating as unknown')
+                unknown_token_count += 1
+        if unknown_token_count > 0:
+            print(f'Failed to embed {unknown_token_count} distinct tokens '
+                  f'out of {new_token_count} new, {len(vocab)} total')
+
+    return vocab, embeddings
 
 
 def main(config):
@@ -72,6 +109,6 @@ if __name__ == '__main__':
         config['out'] = os.path.join('out', '_'.join(['bilstm',
                                                       f'seed{config["seed"]}',
                                                       f'hidden{config["hidden"]}',
-                                                      f'drop{100*int(config["dropout"])}',
+                                                      f'drop{round(100*config["dropout"])}',
                                                       f'lr{config["lr"]:.1e}']))
     main(config)
