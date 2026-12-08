@@ -1,0 +1,5 @@
+features,n_terms,train_tweets_with_hashtag,train_tweets_with_emoji,terms_containing_#,hashtag_words_kept_as_terms,terms_containing_emoji,distinct_emoji_in_train,example_#_terms,example_emoji_terms
+counts-1gram,7183,2998,822,0,1869/2792,0,262,,
+tfidf-1gram,7183,2998,822,0,1869/2792,0,262,,
+tfidf-1+2gram,23592,2998,822,0,1869/2792,0,262,,
+tfidf-1+2gram+char,95407,2998,822,3664,1911/2792,890,262, # |  #  |  ## |  ##  |  ###, #😂 |  #😂😂 |  #😂😂  |  her🙈 |  it!😃

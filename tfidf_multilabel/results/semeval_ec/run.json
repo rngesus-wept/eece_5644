@@ -1,0 +1,73 @@
+{
+  "args": {
+    "team_repo": "..",
+    "min_df": 2,
+    "max_features": null,
+    "no_char": false,
+    "alphas": [
+      0.001,
+      0.003,
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0,
+      3.0
+    ],
+    "cs": [
+      0.1,
+      0.3,
+      1.0,
+      3.0,
+      10.0,
+      30.0,
+      100.0
+    ],
+    "learning_curve": true,
+    "top_terms": 20,
+    "bootstrap": 2000,
+    "seed": 0,
+    "jobs": -1,
+    "out": "results/semeval_ec"
+  },
+  "emotions": [
+    "anger",
+    "anticipation",
+    "disgust",
+    "fear",
+    "joy",
+    "love",
+    "optimism",
+    "pessimism",
+    "sadness",
+    "surprise",
+    "trust"
+  ],
+  "documents": {
+    "train": 6838,
+    "validation": 886,
+    "test": 3259
+  },
+  "fitting": "every model (and its vectoriser) fitted on train only; never refitted on train+validation",
+  "selection": "feature set and setting with the best validation Jaccard under a shared threshold",
+  "thresholds": {
+    "shared": "one shared threshold (best validation Jaccard)",
+    "per-emotion": "one threshold per emotion (best validation F1 of that emotion)"
+  },
+  "constant_label_set": [
+    "anger",
+    "disgust",
+    "joy",
+    "optimism",
+    "sadness"
+  ],
+  "constant_val_jaccard": 0.33003869719445317,
+  "test_use": "scored once per final model per threshold rule; the learning curve also scores test at each training size, but nothing is chosen from test",
+  "versions": {
+    "python": "3.11.8",
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1"
+  },
+  "seconds": 46.9
+}
