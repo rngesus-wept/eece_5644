@@ -8,13 +8,15 @@ import os
 import numpy as np
 import torch
 import torch.nn as nn
+from tqdm import tqdm  # cosmetic progress bar
 
 from semeval_data import EMOTIONS, load_splits
 
 
 GLOVE_DIM = 300  # just in case we need to reuse this code with a different
-                 # GloVE input
+         # GloVE input
 RNG = None  # global RNG to be seeded on startup
+
 
 def describe(splits):
     print(f"{'split':<11}{'rows':>6}{'neutral':>9}{'avg labels':>12}")
@@ -97,7 +99,7 @@ def to_token_ids(texts: list, index_for_token: dict[str, int], unknown_id=1):
 
 
 def batches(feature_rows: list[list], labels: np.ndarray, batch_size: int,
-            shuffle: bool = True):
+                        shuffle: bool = True):
     # Probably should just use torch.utils.data.DataLoader?
     if shuffle:
         permutation = RNG.permutation(len(feature_rows))
@@ -112,7 +114,7 @@ def batches(feature_rows: list[list], labels: np.ndarray, batch_size: int,
         feature_row_lengths = torch.tensor([len(row) for row in feature_rowz])
         max_length = max(feature_row_lengths)
         padded_feature_rowz = torch.zeros(len(feature_rowz), max_length,
-                                           dtype=torch.long)
+                                          dtype=torch.long)
         for idx, row in enumerate(feature_rowz):
             padded_feature_rowz[idx, :len(row)] = torch.tensor(row)
         yield padded_feature_rowz, feature_row_lengths, torch.tensor(labelz, dtype=torch.float32)
@@ -132,7 +134,7 @@ class BiLSTM(nn.Module):
     def forward(self, batch_rows, lengths):
         embedded = self.embedding(batch_rows)  # [B, L] -> [B, L, 300]
         packed = nn.utils.rnn.pack_padded_sequence(
-            embedded, lengths, batch_first=True, enforce_sorted=False)
+                embedded, lengths, batch_first=True, enforce_sorted=False)
         # Packing means we can just use the final state instead of picking out
         # the correct intermediate state (from the first return value) based on
         # real input length
@@ -162,8 +164,21 @@ def main(config):
     model = BiLSTM(embeddings, config)
     optimizer = torch.optim.Adam(model.parameters(), lr=config['lr'])
 
+    positive_counts = training_labels.sum(axis=0)
+    positive_weight = torch.tensor(    # Assess bigger penalties for missing rarer classes
+        (len(training_labels) - positive_counts) / positive_counts, dtype=torch.float32)
+    loss_fn = nn.BCEWithLogitsLoss(pos_weight=positive_weight)
+
+    best_jaccard = -1
     last_epoch_with_improvement = -1
-    for epoch in range(config['epochs']):
+    os.makedirs(config['out'], exist_ok=True)
+    for epoch in tqdm(range(config['epochs'])):
+        model.train()  # Who decided on this naming??
+        for batch_features, batch_lengths, batch_labels in batches(
+                training_texts, training_labels, config['batch-size']):
+            optimizer.zero_grad()
+            loss = loss_fn(model(batch_features, batch_lengths), batch_labels)
+
         changed = train()
         if changed:
             last_epoch_with_update = epoch
@@ -171,7 +186,6 @@ def main(config):
             if epoch - last_epoch_with_improvement >= config['patience']:
                 break
     print('done training!')
-
 
 
 if __name__ == '__main__':
@@ -190,11 +204,10 @@ if __name__ == '__main__':
     parser.add_argument('--embed-cache', default='glove_embed.npz',
                         help='cached embedding matrix + vocab built from --glove')
     parser.add_argument('--out', default=None,
-                        help='run directory; defaults to out/bilstm_seed<seed>')
+                        help='run directory; default composes from flag values')
     config = vars(parser.parse_args())
     if config['out'] is None:
-        config['out'] = os.path.join('out', '_'.join(['bilstm',
-                                                      f'seed{config["seed"]}',
+        config['out'] = os.path.join('out', '_'.join([f'seed{config["seed"]}',
                                                       f'hidden{config["hidden"]}',
                                                       f'drop{round(100*config["dropout"])}',
                                                       f'lr{config["lr"]:.1e}']))
