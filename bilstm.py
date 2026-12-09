@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter
+import itertools
 import os
 
 import numpy as np
@@ -13,6 +14,7 @@ from semeval_data import EMOTIONS, load_splits
 
 GLOVE_DIM = 300  # just in case we need to reuse this code with a different
                  # GloVE input
+RNG = None  # global RNG to be seeded on startup
 
 def describe(splits):
     print(f"{'split':<11}{'rows':>6}{'neutral':>9}{'avg labels':>12}")
@@ -40,7 +42,7 @@ def load_embeddings(config):
             'to regenerate.')
         assert GLOVE_DIM == embeddings.shape[1], (
             f'Cache {config["embed-cache"]} contains vectors of unexpected size'
-            f' {embedings.shape[1]} (expected {GLOVE_DIM}; delete '
+            f' {embeddings.shape[1]} (expected {GLOVE_DIM}; delete '
             f'{config["embed-cache"]} to regenerate.')
         index_for_token = {token: idx for idx, token in enumerate(vocab)}
         return index_for_token, embeddings
@@ -78,8 +80,8 @@ def to_token_ids(texts: list, index_for_token: dict[str, int], unknown_id=1):
         row = []
         for token in tokens:
             tokens_total += 1
-            if token in index_for_token:
-                row.append(index_for_token[token])
+            if (index := index_for_token.get(token, None)) is not None:
+                row.append(index)
             else:
                 row.append(unknown_id)
                 tokens_missed += 1
@@ -94,22 +96,82 @@ def to_token_ids(texts: list, index_for_token: dict[str, int], unknown_id=1):
     return result
 
 
+def batches(feature_rows: list[list], labels: np.ndarray, batch_size: int,
+            shuffle: bool = True):
+    # Probably should just use torch.utils.data.DataLoader?
+    if shuffle:
+        permutation = RNG.permutation(len(feature_rows))
+        feature_rows = [feature_rows[i] for i in permutation]
+        labels = labels[permutation]
+
+    for batch in itertools.batched(zip(feature_rows, labels),
+                                   batch_size):
+        # `batch` is a `batch_size`-tuple of feature-label pairs; recover the
+        # original segments by re-zipping
+        feature_rowz, labelz = zip(*batch)
+        feature_row_lengths = torch.tensor([len(row) for row in feature_rowz])
+        max_length = max(feature_row_lengths)
+        padded_feature_rowz = torch.zeros(len(feature_rowz), max_length,
+                                           dtype=torch.long)
+        for idx, row in enumerate(feature_rowz):
+            padded_feature_rowz[idx, :len(row)] = torch.tensor(row)
+        yield padded_feature_rowz, feature_row_lengths, torch.tensor(labelz, dtype=torch.float32)
+
+
+class BiLSTM(nn.Module):
+    def __init__(self, embeddings, config):
+        super().__init__()
+        self.embedding = nn.Embedding.from_pretrained(torch.from_numpy(embeddings),
+                                                      freeze=True, padding_idx=0)
+
+        self.lstm = nn.LSTM(GLOVE_DIM, config['hidden'],
+                            batch_first=True, bidirectional=True)
+        self.dropout = nn.Dropout(config['dropout'])
+        self.linear = nn.Linear(config['hidden'] * 2, 11)
+
+    def forward(self, batch_rows, lengths):
+        embedded = self.embedding(batch_rows)  # [B, L] -> [B, L, 300]
+        packed = nn.utils.rnn.pack_padded_sequence(
+            embedded, lengths, batch_first=True, enforce_sorted=False)
+        # Packing means we can just use the final state instead of picking out
+        # the correct intermediate state (from the first return value) based on
+        # real input length
+        _, (encoded, _) = self.lstm(packed)  # [B, L, 300] -> [2, B, H]
+        encoded_bi = torch.cat([encoded[0], encoded[1]], dim=1)  # [2, B, H] -> [B, 2H]
+        masked_bi = self.dropout(encoded_bi)
+        out = self.linear(masked_bi)  # [B, 2H] -> [B, 11]
+        return out
+
+
 def main(config):
-    splits = load_splits()  # keys: 'train', 'validation', 'test'
-    describe(splits)
-    training_texts, training_labels = splits['train']
+    global RNG
+    RNG = np.random.default_rng(config['seed'])
+    torch.manual_seed(config['seed'])
 
     index_for_token, embeddings = load_embeddings(config)
 
-    last_epoch_with_update = -1
+    splits = load_splits()  # keys: 'train', 'validation', 'test'
+    describe(splits)
+
+    training_texts, training_labels = splits['train']
+    training_token_strings = to_token_ids(training_texts, index_for_token)
+
+    validation_texts, validation_labels = splits['validation']
+    validation_token_strings = to_token_ids(validation_texts, index_for_token)
+
+    model = BiLSTM(embeddings, config)
+    optimizer = torch.optim.Adam(model.parameters(), lr=config['lr'])
+
+    last_epoch_with_improvement = -1
     for epoch in range(config['epochs']):
         changed = train()
         if changed:
             last_epoch_with_update = epoch
         else:
-            if epoch - last_epoch_with_update >= config['patience']:
+            if epoch - last_epoch_with_improvement >= config['patience']:
                 break
     print('done training!')
+
 
 
 if __name__ == '__main__':
