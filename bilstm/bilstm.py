@@ -9,7 +9,7 @@ import os
 import re
 
 import numpy as np
-from sklearn.metrics import classification_report
+from sklearn.metrics import classification_report, precision_recall_fscore_support
 import torch
 import torch.nn as nn
 
@@ -280,10 +280,35 @@ def main(config):
           f"microF1={test_metrics['micro_f1']:.4f}  macroF1={test_metrics['macro_f1']:.4f}"
           f"   (test_loss={test_loss:.4f})")
     print("\nPer-emotion test performance (support = gold positives):")
-    print(classification_report(test_actual.numpy().astype(int),
-                                test_probabilities,
-                                labels=range(len(EMOTIONS)), target_names=EMOTIONS,
-                                zero_division=0))
+    report_text = classification_report(test_actual.numpy().astype(int),
+                                        test_probabilities,
+                                        labels=range(len(EMOTIONS)), target_names=EMOTIONS,
+                                        zero_division=0)
+    print(report_text)
+
+    # ---- durable artifacts: machine-readable breakdown, human-readable report ----
+    precision, recall, f1, support = precision_recall_fscore_support(
+        test_actual.numpy().astype(int), test_probabilities,
+        labels=range(len(EMOTIONS)), zero_division=0)
+    per_emotion_path = os.path.join(config['out'], 'per_emotion_test.json')
+    with open(per_emotion_path, 'w') as f:
+        json.dump({emotion: {'precision': float(pi), 'recall': float(ri),
+                             'f1': float(fi), 'support': int(si)}
+                   for emotion, pi, ri, fi, si
+                   in zip(EMOTIONS, precision, recall, f1, support)}, f, indent=2)
+
+    report_path = os.path.join(config['out'], 'test_report.txt')
+    with open(report_path, 'w') as f:
+        f.write(f"run: {config['out']}\n")
+        f.write(f"best epoch {best['epoch']}: val J={best['validation_jaccard_best']:.4f}"
+                f" @ tau={best['validation_jaccard_best_threshold']:.2f}\n")
+        f.write(f"TEST:  Jaccard={test_metrics['jaccard']:.4f}  "
+                f"microF1={test_metrics['micro_f1']:.4f}  "
+                f"macroF1={test_metrics['macro_f1']:.4f}"
+                f"   (test_loss={test_loss:.4f})\n")
+        f.write("\nPer-emotion test performance (support = gold positives):\n")
+        f.write(report_text)
+    print(f'wrote {per_emotion_path} and {report_path}')
 
 
 if __name__ == '__main__':
