@@ -242,6 +242,8 @@ def main(config):
             best_tau = best_threshold
             last_epoch_with_improvement = epoch
             torch.save(model.state_dict(), model_path)
+            np.save(os.path.join(config['out'], 'validation_logits.npy'),
+                    validation_predicted.numpy())
         else:
             if epoch - last_epoch_with_improvement >= config['patience']:
                 break
@@ -304,6 +306,7 @@ if __name__ == '__main__':
     config = vars(parser.parse_args())
     if config['out'] is None:
         config['out'] = os.path.join('out', '_'.join([f'seed{config["seed"]}',
+                                                      f'b{config["batch_size"]}',
                                                       f'hidden{config["hidden"]}',
                                                       f'drop{round(100*config["dropout"])}',
                                                       f'lr{config["lr"]:.1e}']))
