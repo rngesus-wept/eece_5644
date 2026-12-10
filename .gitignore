@@ -37,3 +37,4 @@ Pipfile.lock
 # the version of the file I have has sha256sum
 # 91125602f730fea7ca768736c6f442e668b49db095682bf2aad375db061c21ed
 glove.6B.300d.txt
+glove_embed.npz
