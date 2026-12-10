@@ -9,6 +9,7 @@ import os
 import re
 
 import numpy as np
+from sklearn.metrics import classification_report
 import torch
 import torch.nn as nn
 
@@ -98,12 +99,12 @@ def to_token_ids(texts: list, index_for_token: dict[str, int], unknown_id=1):
                 tokens_missed += 1
                 missed_tokens[token] += 1
         result.append(row)
-    if tokens_missed:
-        print(f'Embedding miss on {tokens_missed} out of {tokens_total} '
-              f'tokens ({tokens_missed / tokens_total:.2%}).')
-        print(f'Most common: ')
-        for token, count in missed_tokens.most_common(20):
-            print(f'    {count} times: {token}')
+    # if tokens_missed:
+    #     print(f'Embedding miss on {tokens_missed} out of {tokens_total} '
+    #           f'tokens ({tokens_missed / tokens_total:.2%}).')
+    #     print(f'Most common: ')
+    #     for token, count in missed_tokens.most_common(20):
+    #         print(f'    {count} times: {token}')
     return result
 
 
@@ -259,6 +260,28 @@ def main(config):
                    'best_val': best_validation_metrics, 'test': test_metrics,
                    'test_loss': test_loss},
                   f, indent=2)
+
+    # ---- run summary ----
+    records = [json.loads(line) for line in open(stats_path)]
+    print(f"\n{'epoch':>5} {'train_loss':>10} {'val_loss':>9} "
+          f"{'J@0.5':>7} {'J@best':>7} {'tau*':>5} {'macroF1':>7} {'microF1':>7}")
+    for r in records:
+        print(f"{r['epoch']:>5} {r['training_loss']:>10.4f} {r['validation_loss']:>9.4f} "
+              f"{r['validation_jaccard_midpoint']:>7.4f} {r['validation_jaccard_best']:>7.4f} "
+              f"{r['validation_jaccard_best_threshold']:>5.2f} "
+              f"{r['validation_macro_f1']:>7.4f} {r['validation_micro_f1']:>7.4f}")
+
+    best = records[last_epoch_with_improvement]
+    print(f"\nbest epoch {best['epoch']}: val J={best['validation_jaccard_best']:.4f} "
+          f"@ tau={best['validation_jaccard_best_threshold']:.2f}")
+    print(f"TEST:  Jaccard={test_metrics['jaccard']:.4f}  "
+          f"microF1={test_metrics['micro_f1']:.4f}  macroF1={test_metrics['macro_f1']:.4f}"
+          f"   (test_loss={test_loss:.4f})")
+    print("\nPer-emotion test performance (support = gold positives):")
+    print(classification_report(test_actual.numpy().astype(int),
+                                test_probabilities,
+                                labels=range(len(EMOTIONS)), target_names=EMOTIONS,
+                                zero_division=0))
 
 
 if __name__ == '__main__':
