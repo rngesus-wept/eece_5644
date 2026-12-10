@@ -74,7 +74,13 @@ def load_embeddings(config):
 
 def tokenize(text):
     """Split an input text into pieces. This is just a split; no embedding math yet."""
-    return text.lower().split()
+    text = text.lower()
+    text = re.sub(r"https?://\S+|www\.\S+|pic\.twitter\.com/\S+", " ", text)
+    text = re.sub(r"[#@]", " ", text)
+    text = text.replace('\u2018', "'").replace('\u2019', "'")
+    text = re.sub(r"n't\b", " n't", text)
+    text = re.sub(r"'(m|re|ll|ve|d|s)\b", r" '\1", text)
+    return text.split()
 
 
 def to_token_ids(texts: list, index_for_token: dict[str, int], unknown_id=1):
@@ -119,7 +125,7 @@ def batches(feature_rows: list[list], labels: np.ndarray, batch_size: int,
                                           dtype=torch.long)
         for idx, row in enumerate(feature_rowz):
             padded_feature_rowz[idx, :len(row)] = torch.tensor(row)
-        yield padded_feature_rowz, feature_row_lengths, torch.tensor(labelz, dtype=torch.float32)
+        yield padded_feature_rowz, feature_row_lengths, torch.tensor(np.stack(labelz), dtype=torch.float32)
 
 
 class BiLSTM(nn.Module):
