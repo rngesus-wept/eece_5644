@@ -6,11 +6,11 @@ from collections import Counter
 import itertools
 import json
 import os
+import re
 
 import numpy as np
 import torch
 import torch.nn as nn
-from tqdm import tqdm  # cosmetic progress bar
 
 from semeval_data import EMOTIONS, evaluate, load_splits
 
@@ -80,7 +80,8 @@ def tokenize(text):
     text = text.replace('\u2018', "'").replace('\u2019', "'")
     text = re.sub(r"n't\b", " n't", text)
     text = re.sub(r"'(m|re|ll|ve|d|s)\b", r" '\1", text)
-    return text.split()
+    text = re.sub(r"\by'all(?:'?s)?\b", "you all", text)
+    return re.findall(r"n't|'(?:m|re|ll|ve|d|s)\b|\w+(?:'\w+)*", text)
 
 
 def to_token_ids(texts: list, index_for_token: dict[str, int], unknown_id=1):
@@ -158,8 +159,8 @@ def predict(model, token_ids, labels, config, loss_fn):
     predicted, actual = [], []
     loss, num_batches = 0.0, 0
     with torch.no_grad():
-        for batch_features, batch_lengths, batch_labels in tqdm(batches(
-                token_ids, labels, config['batch_size'], shuffle=False)):
+        for batch_features, batch_lengths, batch_labels in batches(
+                token_ids, labels, config['batch_size'], shuffle=False):
             predicted.append(model(batch_features, batch_lengths))
             actual.append(batch_labels)
             loss += loss_fn(predicted[-1], actual[-1]).item()
@@ -205,11 +206,11 @@ def main(config):
     best_tau, best_validation_metrics = 0, {'jaccard': -1}
     last_epoch_with_improvement = -1
     os.makedirs(config['out'], exist_ok=True)
-    for epoch in tqdm(range(config['epochs'])):
+    for epoch in range(config['epochs']):
         training_loss = 0.0
         model.train()
-        for batch_features, batch_lengths, batch_labels in tqdm(batches(
-                training_token_ids, training_labels, config['batch_size'])):
+        for batch_features, batch_lengths, batch_labels in batches(
+                training_token_ids, training_labels, config['batch_size']):
             optimizer.zero_grad()
             predicted_labels = model(batch_features, batch_lengths)
             loss = loss_fn(predicted_labels, batch_labels)
