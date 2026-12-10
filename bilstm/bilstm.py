@@ -17,7 +17,7 @@ from semeval_data import EMOTIONS, evaluate, load_splits
 
 
 GLOVE_DIM = 300  # just in case we need to reuse this code with a different
-         # GloVE input
+                 # GloVE input
 RNG = None  # global RNG to be seeded on startup
 
 
@@ -73,6 +73,18 @@ def load_embeddings(config):
     return index_for_token, embeddings
 
 
+DIGIT_WORDS = {
+    '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four',
+    '5': 'five', '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine',
+    '10': 'ten', '11': 'eleven', '12': 'twelve', '13': 'thirteen',
+    '14': 'fourteen', '15': 'fifteen', '16': 'sixteen', '17': 'seventeen',
+    '18': 'eighteen', '19': 'nineteen', '20': 'twenty', '25': 'twenty five',
+    '30': 'thirty', '40': 'forty', '50': 'fifty', '60': 'sixty',
+    '70': 'seventy', '80': 'eighty', '90': 'ninety', '100': 'hundred',
+    '1000': 'thousand', '1st': 'first', '2nd': 'second', '3rd': 'third',
+    '4th': 'fourth', '5th': 'fifth', '6th': 'sixth', '7th': 'seventh',
+    '8th': 'eighth', '9th': 'ninth', '10th': 'tenth',
+}
 def tokenize(text):
     """Split an input text into pieces. This is just a split; no embedding math yet."""
     text = text.lower()
@@ -81,8 +93,12 @@ def tokenize(text):
     text = text.replace('\u2018', "'").replace('\u2019', "'")
     text = re.sub(r"n't\b", " n't", text)
     text = re.sub(r"'(m|re|ll|ve|d|s)\b", r" '\1", text)
-    text = re.sub(r"\by'all(?:'?s)?\b", "you all", text)
-    return re.findall(r"n't|'(?:m|re|ll|ve|d|s)\b|\w+(?:'\w+)*", text)
+    text = re.sub(r"\by'all('?s)?\b", "you all", text)
+    text = re.sub(r"\b(19|20)\d{2}\b", "year", text)
+    text = re.sub(r"\b\d+(st|nd|rd|th)?\b",
+                  lambda m: DIGIT_WORDS.get(m.group(), ""), text)
+    tokens = re.findall(r"n't|'(?:m|re|ll|ve|d|s)\b|\w+(?:'\w+)*", text)
+    return [t for t in tokens if not t.isdigit()]
 
 
 def to_token_ids(texts: list, index_for_token: dict[str, int], unknown_id=1):
