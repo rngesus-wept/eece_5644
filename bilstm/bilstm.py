@@ -37,21 +37,21 @@ def describe(splits):
 
 def load_embeddings(config):
     """Load embeddings from cache or compute them from GloVe dump."""
-    if os.path.exists(config['embed-cache']):
-        cache = np.load(config['embed-cache'])
+    if os.path.exists(config['embed_cache']):
+        cache = np.load(config['embed_cache'])
         vocab, embeddings = cache['vocab'], cache['embeddings']
         assert len(vocab) == embeddings.shape[0], (
-            f'Cache {config["embed-cache"]} contains {len(vocab)} tokens with '
-            f'{embeddings.shape[0]} embeddings; delete {config["embed-cache"]} '
+            f'Cache {config["embed_cache"]} contains {len(vocab)} tokens with '
+            f'{embeddings.shape[0]} embeddings; delete {config["embed_cache"]} '
             'to regenerate.')
         assert GLOVE_DIM == embeddings.shape[1], (
-            f'Cache {config["embed-cache"]} contains vectors of unexpected size'
+            f'Cache {config["embed_cache"]} contains vectors of unexpected size'
             f' {embeddings.shape[1]} (expected {GLOVE_DIM}; delete '
-            f'{config["embed-cache"]} to regenerate.')
+            f'{config["embed_cache"]} to regenerate.')
         index_for_token = {token: idx for idx, token in enumerate(vocab)}
         return index_for_token, embeddings
 
-    print(f'No embedding cache found at {config["embed-cache"]}')
+    print(f'No embedding cache found at {config["embed_cache"]}')
     print(f'Rebuilding from {config["glove"]}...')
     vocab = ['<pad>', '<unk>']
     embeddings = np.zeros((2, GLOVE_DIM), dtype=np.float32)
@@ -66,7 +66,7 @@ def load_embeddings(config):
             rows.append(np.array(rest.split(), dtype=np.float32))
     print(f'  ... read {len(rows)} embeddings from {config["glove"]}')
     embeddings = np.concatenate([embeddings, np.stack(rows)])
-    np.savez_compressed(config['embed-cache'],
+    np.savez_compressed(config['embed_cache'],
                         embeddings=embeddings,
                         vocab=np.array(vocab))
     return index_for_token, embeddings
@@ -153,7 +153,7 @@ def predict(model, token_ids, labels, config, loss_fn):
     loss, num_batches = 0.0, 0
     with torch.no_grad():
         for batch_features, batch_lengths, batch_labels in tqdm(batches(
-                token_ids, labels, config['batch-size'], shuffle=False)):
+                token_ids, labels, config['batch_size'], shuffle=False)):
             predicted.append(model(batch_features, batch_lengths))
             actual.append(batch_labels)
             loss += loss_fn(predicted[-1], actual[-1]).item()
@@ -203,14 +203,14 @@ def main(config):
         training_loss = 0.0
         model.train()
         for batch_features, batch_lengths, batch_labels in tqdm(batches(
-                training_token_ids, training_labels, config['batch-size'])):
+                training_token_ids, training_labels, config['batch_size'])):
             optimizer.zero_grad()
             predicted_labels = model(batch_features, batch_lengths)
             loss = loss_fn(predicted_labels, batch_labels)
             training_loss += loss.item()
             loss.backward()
             optimizer.step()
-        training_loss /= -(-len(training_texts) // config['batch-size'])
+        training_loss /= -(-len(training_texts) // config['batch_size'])
 
         validation_predicted, validation_actual, validation_loss = (
             predict(model, validation_token_ids, validation_labels, config, loss_fn))
