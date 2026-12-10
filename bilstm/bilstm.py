@@ -1,8 +1,10 @@
 """Train and evaluate BiLSTM on SemEval-2018 Task 1 E-c."""
+# Run this from the project root: python -m bilstm.bilstm
 
 import argparse
 from collections import Counter
 import itertools
+import json
 import os
 
 import numpy as np
@@ -10,7 +12,7 @@ import torch
 import torch.nn as nn
 from tqdm import tqdm  # cosmetic progress bar
 
-from semeval_data import EMOTIONS, load_splits
+from semeval_data import EMOTIONS, evaluate, load_splits
 
 
 GLOVE_DIM = 300  # just in case we need to reuse this code with a different
@@ -145,10 +147,35 @@ class BiLSTM(nn.Module):
         return out
 
 
+def predict(model, token_ids, labels, config, loss_fn):
+    model.eval()
+    predicted, actual = [], []
+    loss, num_batches = 0.0, 0
+    with torch.no_grad():
+        for batch_features, batch_lengths, batch_labels in tqdm(batches(
+                token_ids, labels, config['batch-size'], shuffle=False)):
+            predicted.append(model(batch_features, batch_lengths))
+            actual.append(batch_labels)
+            loss += loss_fn(predicted[-1], actual[-1]).item()
+            num_batches += 1
+    return torch.cat(predicted), torch.cat(actual), loss / num_batches
+
+
+def sweep_threshold(predicted, actual, threshold_values):
+    # Returns best threshold, scores at best threshold, scores at threshold 0.5
+    scores = [evaluate(actual.numpy().astype(int),
+                       (torch.sigmoid(predicted) > threshold).int().numpy())
+              for threshold in threshold_values]
+    best_index = int(np.argmax([score['jaccard'] for score in scores]))
+    return threshold_values[best_index], scores[best_index], scores[threshold_values.index(0.5)]
+
+
 def main(config):
     global RNG
     RNG = np.random.default_rng(config['seed'])
     torch.manual_seed(config['seed'])
+    stats_path = os.path.join(config['out'], 'stats.jsonl')
+    model_path = os.path.join(config['out'], 'model.pt')
 
     index_for_token, embeddings = load_embeddings(config)
 
@@ -156,10 +183,10 @@ def main(config):
     describe(splits)
 
     training_texts, training_labels = splits['train']
-    training_token_strings = to_token_ids(training_texts, index_for_token)
+    training_token_ids = to_token_ids(training_texts, index_for_token)
 
     validation_texts, validation_labels = splits['validation']
-    validation_token_strings = to_token_ids(validation_texts, index_for_token)
+    validation_token_ids = to_token_ids(validation_texts, index_for_token)
 
     model = BiLSTM(embeddings, config)
     optimizer = torch.optim.Adam(model.parameters(), lr=config['lr'])
@@ -169,23 +196,62 @@ def main(config):
         (len(training_labels) - positive_counts) / positive_counts, dtype=torch.float32)
     loss_fn = nn.BCEWithLogitsLoss(pos_weight=positive_weight)
 
-    best_jaccard = -1
+    best_tau, best_validation_metrics = 0, {'jaccard': -1}
     last_epoch_with_improvement = -1
     os.makedirs(config['out'], exist_ok=True)
     for epoch in tqdm(range(config['epochs'])):
-        model.train()  # Who decided on this naming??
-        for batch_features, batch_lengths, batch_labels in batches(
-                training_texts, training_labels, config['batch-size']):
+        training_loss = 0.0
+        model.train()
+        for batch_features, batch_lengths, batch_labels in tqdm(batches(
+                training_token_ids, training_labels, config['batch-size'])):
             optimizer.zero_grad()
-            loss = loss_fn(model(batch_features, batch_lengths), batch_labels)
+            predicted_labels = model(batch_features, batch_lengths)
+            loss = loss_fn(predicted_labels, batch_labels)
+            training_loss += loss.item()
+            loss.backward()
+            optimizer.step()
+        training_loss /= -(-len(training_texts) // config['batch-size'])
 
-        changed = train()
-        if changed:
-            last_epoch_with_update = epoch
+        validation_predicted, validation_actual, validation_loss = (
+            predict(model, validation_token_ids, validation_labels, config, loss_fn))
+        best_threshold, best_metrics, median_metrics = sweep_threshold(
+            validation_predicted, validation_actual, [i / 20.0 for i in range(1, 20)])
+
+        stats = { 'epoch': epoch,
+                  'training_loss': training_loss,
+                  'validation_loss': validation_loss,
+                  'validation_jaccard_midpoint': median_metrics['jaccard'],
+                  'validation_jaccard_best': best_metrics['jaccard'],
+                  'validation_jaccard_best_threshold': best_threshold,
+                  'validation_macro_f1': best_metrics['macro_f1'],
+                  'validation_micro_f1': best_metrics['micro_f1'],
+                 }
+        with open(stats_path, 'a') as f:
+            f.write(json.dumps(stats) + '\n')
+
+        if best_validation_metrics['jaccard'] < best_metrics['jaccard']:
+            best_validation_metrics = best_metrics
+            best_tau = best_threshold
+            last_epoch_with_improvement = epoch
+            torch.save(model.state_dict(), model_path)
         else:
             if epoch - last_epoch_with_improvement >= config['patience']:
                 break
     print('done training!')
+
+    test_texts, test_labels = splits['test']
+    test_token_ids = to_token_ids(test_texts, index_for_token)
+    model.load_state_dict(torch.load(model_path))
+    test_predicted, test_actual, test_loss = (
+        predict(model, test_token_ids, test_labels, config, loss_fn))
+    test_probabilities = (torch.sigmoid(test_predicted) > best_tau).int().numpy()
+    test_metrics = evaluate(test_actual.numpy().astype(int), test_probabilities)
+    np.save(os.path.join(config['out'], 'test_pred.npy'), test_probabilities)
+    with open(os.path.join(config['out'], 'final.json'), 'w') as f:
+        json.dump({'config': config, 'best_epoch': last_epoch_with_improvement,
+                   'best_val': best_validation_metrics, 'test': test_metrics,
+                   'test_loss': test_loss},
+                  f, indent=2)
 
 
 if __name__ == '__main__':
