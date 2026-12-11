@@ -41,3 +41,4 @@ glove_embed.npz
 
 # 26bc953cbe1077faf0f69aba80c45b3cd90a665bb4b96ebd10f8876f06eb1e48
 glove.twitter.27B.200d.txt
+glove_twitter_embed.npz
