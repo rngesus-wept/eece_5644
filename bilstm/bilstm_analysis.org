@@ -189,6 +189,46 @@ representation, not the data alone. Caveat: the depth effect is shown at one
 config and one hidden size; 2L x lr=0.003 on 27B is the natural follow-up if
 it needs bulletproofing.
 
+* Class-weighting ablation
+
+Tests the standard recipe's assumption that class-balanced positive weights
+help multi-label emotion classification. Eight seeds, 27B defaults, one
+layer; the ablation trains with plain BCE (=--no-pos-weight=, =pos_weight=
+None = all-ones) and everything else identical, paired per seed against the
+weighted defaults (=out/twitter-glove_seed*=):
+
+| metric     |   weighted | unweighted |     diff |   paired SEM | wins |
+|------------+------------+------------+----------+--------------+------|
+| test Jaccard |     0.5078 |     0.5542 |   +0.0464 |       0.0036 |  8/8 |
+| micro F1     |     0.6319 |     0.6714 |   +0.0395 |       0.0027 |  8/8 |
+| macro F1     |     0.5331 |     0.5166 |   -0.0165 |       0.0046 |  1/8 |
+
+The weighting does deliver on rare classes — and charges for it everywhere
+else. Per-emotion means over the same seeds:
+
+| emotion  |   F1 (weighted) |  F1 (unweighted) | recall (w) | recall (u) |
+|----------+-----------------+------------------+------------+------------|
+| surprise |          0.2105 |           0.1003 |     0.2816 |     0.0574 |
+| trust    |          0.1701 |           0.1155 |     0.3194 |     0.0743 |
+
+Read so far: this is the largest effect measured in the study, and it
+reverses the recipe. Unweighted BCE wins test Jaccard on all eight seeds
+(+0.046, ~13 paired SEMs) and micro F1 likewise, while macro F1 drops
+(-0.017, 1/8) exactly where the weighting was aimed: surprise recall
+collapses 0.28 -> 0.06 and trust 0.32 -> 0.07 without it. The balanced loss
+trades frequent-class precision (and therefore set-level Jaccard) for
+rare-class recall, and at 18x weighting for a 5% class the trade is bad on
+the official metric. Both operating points were chosen by the same
+validation threshold sweep, so the comparison isolates the loss.
+
+Two consequences recorded as open threads: (1) the unweighted 27B cell
+(0.5542) is the new best configuration in the study — every cross-cell
+comparison above (depth x vocabulary, OFAT) was computed within the weighted
+regime and may read differently unweighted; (2) the methodology section's
+class-weighting rationale needs this counter-result stated beside it.
+
+
+
 * Twitter-GloVe ablation
 
 Same tokenizer on both sides (the defaults were re-run under the current
@@ -228,6 +268,7 @@ runs, per seed paired):
 | lr=0.003  | 8 | 0.5171 | 0.0036 | +0.0094 | 0.0026 | +0.0157 | 0.0017 |
 | b=32      | 8 | 0.5146 | 0.0041 | +0.0068 | 0.0020 | +0.0132 | 0.0020 |
 | drop=0.4  | 8 | 0.5110 | 0.0075 | +0.0032 | 0.0028 | +0.0096 | 0.0034 |
+| default   | 8 | 0.5078 | 0.0079 | +0.0000 | 0.0000 | +0.0064 | 0.0029 |
 | drop=0.2  | 8 | 0.5074 | 0.0065 | -0.0004 | 0.0023 | +0.0060 | 0.0021 |
 | hidden=96 | 8 | 0.5069 | 0.0057 | -0.0009 | 0.0042 | +0.0054 | 0.0030 |
 

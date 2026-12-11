@@ -209,9 +209,12 @@ def main(config):
     model = BiLSTM(embeddings, config)
     optimizer = torch.optim.Adam(model.parameters(), lr=config['lr'])
 
-    positive_counts = training_labels.sum(axis=0)
-    positive_weight = torch.tensor(    # Assess bigger penalties for missing rarer classes
-        (len(training_labels) - positive_counts) / positive_counts, dtype=torch.float32)
+    if config['no_pos_weight']:
+        positive_weight = None
+    else:
+        positive_counts = training_labels.sum(axis=0)
+        positive_weight = torch.tensor(    # Assess bigger penalties for missing rarer classes
+            (len(training_labels) - positive_counts) / positive_counts, dtype=torch.float32)
     loss_fn = nn.BCEWithLogitsLoss(pos_weight=positive_weight)
 
     best_tau, best_validation_metrics = 0, {'jaccard': -1}
@@ -332,6 +335,8 @@ if __name__ == '__main__':
     parser.add_argument('--lr', type=float, default=1e-3)
     parser.add_argument('--patience', type=int, default=5,
                         help='stop after this many epochs with no validation gain')
+    parser.add_argument('--no-pos-weight', action='store_true',
+                        help='ablation: plain BCE, no class-balanced positive weights')
     parser.add_argument('--glove', default=os.environ.get('GLOVE_PATH', 'glove.6B.300d.txt'),
                         help='path to the raw GloVe vectors file')
     parser.add_argument('--embed-cache', default='glove_embed.npz',
@@ -340,9 +345,12 @@ if __name__ == '__main__':
                         help='run directory; default composes from flag values')
     config = vars(parser.parse_args())
     if config['out'] is None:
-        config['out'] = os.path.join('out', '_'.join([f'seed{config["seed"]}',
-                                                      f'b{config["batch_size"]}',
-                                                      f'hidden{config["hidden"]}',
-                                                      f'drop{round(100*config["dropout"])}',
-                                                      f'lr{config["lr"]:.1e}']))
+        parts = [f'seed{config["seed"]}',
+                 f'b{config["batch_size"]}',
+                 f'hidden{config["hidden"]}',
+                 f'drop{round(100*config["dropout"])}',
+                 f'lr{config["lr"]:.1e}']
+        if config['no_pos_weight']:
+            parts.append('nopw')   # keep ablation runs out of the default runs' dirs
+        config['out'] = os.path.join('out', '_'.join(parts))
     main(config)
