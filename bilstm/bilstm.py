@@ -16,8 +16,6 @@ import torch.nn as nn
 from semeval_data import EMOTIONS, evaluate, load_splits
 
 
-GLOVE_DIM = 300  # just in case we need to reuse this code with a different
-                 # GloVE input
 RNG = None  # global RNG to be seeded on startup
 
 
@@ -45,17 +43,12 @@ def load_embeddings(config):
             f'Cache {config["embed_cache"]} contains {len(vocab)} tokens with '
             f'{embeddings.shape[0]} embeddings; delete {config["embed_cache"]} '
             'to regenerate.')
-        assert GLOVE_DIM == embeddings.shape[1], (
-            f'Cache {config["embed_cache"]} contains vectors of unexpected size'
-            f' {embeddings.shape[1]} (expected {GLOVE_DIM}; delete '
-            f'{config["embed_cache"]} to regenerate.')
         index_for_token = {token: idx for idx, token in enumerate(vocab)}
         return index_for_token, embeddings
 
     print(f'No embedding cache found at {config["embed_cache"]}')
     print(f'Rebuilding from {config["glove"]}...')
     vocab = ['<pad>', '<unk>']
-    embeddings = np.zeros((2, GLOVE_DIM), dtype=np.float32)
     index_for_token = {token: idx for idx, token in enumerate(vocab)}
 
     rows = []
@@ -66,7 +59,9 @@ def load_embeddings(config):
             vocab.append(token)
             rows.append(np.array(rest.split(), dtype=np.float32))
     print(f'  ... read {len(rows)} embeddings from {config["glove"]}')
-    embeddings = np.concatenate([embeddings, np.stack(rows)])
+    width = len(rows[0])
+    embeddings = np.concatenate([np.zeros((2, width), dtype=np.float32),
+                                 np.stack(rows)])
     np.savez_compressed(config['embed_cache'],
                         embeddings=embeddings,
                         vocab=np.array(vocab))
@@ -126,7 +121,6 @@ def to_token_ids(texts: list, index_for_token: dict[str, int], unknown_id=1):
 
 def batches(feature_rows: list[list], labels: np.ndarray, batch_size: int,
                         shuffle: bool = True):
-    # Probably should just use torch.utils.data.DataLoader?
     if shuffle:
         permutation = RNG.permutation(len(feature_rows))
         feature_rows = [feature_rows[i] for i in permutation]
@@ -152,13 +146,13 @@ class BiLSTM(nn.Module):
         self.embedding = nn.Embedding.from_pretrained(torch.from_numpy(embeddings),
                                                       freeze=True, padding_idx=0)
 
-        self.lstm = nn.LSTM(GLOVE_DIM, config['hidden'],
+        self.lstm = nn.LSTM(embeddings.shape[1], config['hidden'],
                             batch_first=True, bidirectional=True)
         self.dropout = nn.Dropout(config['dropout'])
         self.linear = nn.Linear(config['hidden'] * 2, 11)
 
     def forward(self, batch_rows, lengths):
-        embedded = self.embedding(batch_rows)  # [B, L] -> [B, L, 300]
+        embedded = self.embedding(batch_rows)  # [B, L] -> [B, L, width]
         packed = nn.utils.rnn.pack_padded_sequence(
                 embedded, lengths, batch_first=True, enforce_sorted=False)
         # Packing means we can just use the final state instead of picking out
