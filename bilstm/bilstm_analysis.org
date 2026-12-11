@@ -152,7 +152,42 @@ Paired difference: mean =-0.0033=, paired SEM =0.0027= (~1.2 sigma), 3 of 8
 seeds positive. Depth is inside seed noise: two stacked layers neither help
 nor hurt at this data scale, consistent with the capacity story that 6.8k
 tweets saturate the one-layer model. The second layer also did not change
-stopping behavior (mean best epoch 13.1 vs 14 for one layer).
+stopping behavior (mean best epoch 13.1 vs 14 for one layer). Revised below:
+that conclusion turns out to depend on the embedding.
+
+* Depth x vocabulary
+
+Four cells, same default config and same 8 seeds, one-layer vs two-layer
+(=bilstm/bilstm_2.py=, classifier reads the top layer's final states), crossed
+with the two embedding tables. Cell provenance read from each run's
+=final.json= config (=embed_cache=), not from directory names:
+
+| cell   | n | mean testJ |   std |   valJ | tau* | ep* |
+|--------+---+------------+-------+--------+------+-----|
+| 1L/6B  | 8 |     0.5014 | 0.0052 | 0.5056 | 0.52 | 13.4 |
+| 2L/6B  | 8 |     0.4982 | 0.0065 | 0.5093 | 0.51 | 13.1 |
+| 1L/27B | 8 |     0.5078 | 0.0079 | 0.5141 | 0.54 | 11.2 |
+| 2L/27B | 8 |     0.5135 | 0.0081 | 0.5268 | 0.50 | 15.0 |
+
+Paired per-seed differences:
+
+| contrast        |    mean |    SEM | wins |
+|-----------------+---------+--------+------|
+| depth within 27B | +0.0057 | 0.0019 | 8/8 |
+| vocab within 2L  | +0.0153 | 0.0038 | 7/8 |
+| both vs 1L/6B    | +0.0120 | 0.0031 | 7/8 |
+
+Read: depth is representation-dependent. Under the 6B table, the second layer
+is flat to negative (-0.0033, 3/8 positive); under the Twitter table it wins
+on all eight seeds (+0.0057, ~3 paired SEMs) and the best epoch shifts later
+(15.0 vs 11.2), consistent with richer input features giving the extra layer
+distinct work. The headline effect remains vocabulary (+0.0153 under 2L,
+7/8), and 2L/27B is the best cell in the study (0.5135). This revises the
+two-layer section's claim from "depth does not help at this scale" to "depth
+does not help with out-of-domain features" — the saturation was in the
+representation, not the data alone. Caveat: the depth effect is shown at one
+config and one hidden size; 2L x lr=0.003 on 27B is the natural follow-up if
+it needs bulletproofing.
 
 * Twitter-GloVe ablation
 
