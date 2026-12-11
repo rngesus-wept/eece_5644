@@ -5,6 +5,8 @@ Numbers backing the BiLSTM row of the paper, as the experiments land.
 Source of record for run data is out/ (final.json + stats.jsonl per run);
 this file holds the digested views we will cite or adapt for LaTeX.
 
+This document is LLM-generated; I'm mainly using it to aggregate artifacts.
+
 * Methodology
 
 ** Embeddings
@@ -211,6 +213,26 @@ else. Per-emotion means over the same seeds:
 | surprise |          0.2105 |           0.1003 |     0.2816 |     0.0574 |
 | trust    |          0.1701 |           0.1155 |     0.3194 |     0.0743 |
 
+What a Jaccard difference means per tweet, computed from the saved
+=test_pred.npy= matrices against the gold labels (same seed 5 pair; the
+averages reconcile with the table above):
+
+| per-tweet view (seed 5 pair)  |   weighted | unweighted |
+|-------------------------------+------------+------------|
+| exact-match label sets        |     0.160  |     0.240  |
+| tweets with Jaccard >= 0.5    |     0.580  |     0.647  |
+| tweets with Jaccard < 0.25    |     0.204  |     0.153  |
+| avg labels predicted / tweet  |     2.797  |     2.404  |
+| avg gold labels / tweet       |     2.415  |     2.415  |
+
+So +0.05 Jaccard is not "5% more correct tweets": the exact-match rate moves
+16% -> 24% (a 50% relative gain in fully correct label sets), and the
+mechanism is prediction count — the weighted model over-predicts (2.80
+labels/tweet vs 2.42 gold), every false claim inflates a tweet's union and
+deflates its score, while the unweighted model lands on gold prevalence.
+Jaccard's own average understates the tweet-level gain because partial
+credit dilutes it.
+
 Read so far: this is the largest effect measured in the study, and it
 reverses the recipe. Unweighted BCE wins test Jaccard on all eight seeds
 (+0.046, ~13 paired SEMs) and micro F1 likewise, while macro F1 drops
@@ -226,6 +248,46 @@ Two consequences recorded as open threads: (1) the unweighted 27B cell
 comparison above (depth x vocabulary, OFAT) was computed within the weighted
 regime and may read differently unweighted; (2) the methodology section's
 class-weighting rationale needs this counter-result stated beside it.
+
+
+
+* Hyperparameter-combo replication (fresh seeds)
+
+Tests whether the sweep-suggested combination (lr=0.003, b=32, drop=0.4,
+all together) holds up on seeds that played no role in selecting it:
+eight fresh seeds (16027, 12113, 79681, 66059, 94885, 46863, 80072, 3192),
+both embedding tables, both weighting regimes, default vs combo, cap 100:
+
+| cell           | n | mean testJ |    std |    SEM |
+|----------------+---+------------+--------+--------|
+| 6b/def/pw      | 8 |     0.4984 | 0.0072 | 0.0025 |
+| 6b/combo/pw    | 8 |     0.5043 | 0.0042 | 0.0015 |
+| 6b/def/nopw    | 8 |     0.5422 | 0.0044 | 0.0015 |
+| 6b/combo/nopw  | 8 |     0.5462 | 0.0048 | 0.0017 |
+| 27b/def/pw     | 8 |     0.5093 | 0.0056 | 0.0020 |
+| 27b/combo/pw   | 8 |     0.5170 | 0.0035 | 0.0012 |
+| 27b/def/nopw   | 8 |     0.5568 | 0.0039 | 0.0014 |
+| 27b/combo/nopw | 8 |     0.5599 | 0.0042 | 0.0015 |
+
+Paired per-seed contrasts (combo minus default, within each quadrant):
+
+| quadrant | mean diff | paired SEM | wins |
+|----------+-----------+------------+------|
+| 6b/pw    |   +0.0059 |     0.0029 | 6/8  |
+| 6b/nopw  |   +0.0040 |     0.0017 | 6/8  |
+| 27b/pw   |   +0.0078 |     0.0026 | 7/8  |
+| 27b/nopw |   +0.0031 |     0.0024 | 5/8  |
+
+Read so far: the combo's advantage replicates on fresh seeds in all four
+quadrants — every paired mean is positive, wins 5-7 of 8 — but at roughly
+half the size the weighted-regime cells hinted at, and its strength order
+reverses by weighting: largest under the balanced loss (27b/pw +0.0078),
+smallest without it (27b/nopw +0.0031). The honest reading is a small,
+consistent improvement (~+0.003 to +0.008) that is regime- and
+representation-robust in direction but not large enough to overturn the
+dominant effects (weighting choice ~0.046, vocabulary ~0.006-0.015). The
+unweighted 27b cells also re-confirm the class-weighting ablation's headline
+on fresh seeds: 27b/def/nopw = 0.5568 here vs 0.5542 on the original seeds.
 
 
 
