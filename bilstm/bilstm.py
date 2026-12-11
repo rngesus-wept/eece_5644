@@ -254,7 +254,10 @@ def main(config):
             best_validation_metrics = best_metrics
             best_tau = best_threshold
             last_epoch_with_improvement = epoch
-            torch.save(model.state_dict(), model_path)
+            # Frozen GloVe table excluded: it is byte-identical to the
+            # embedding cache and ~460-950 MB per checkpoint.
+            torch.save({k: v for k, v in model.state_dict().items()
+                        if not k.startswith('embedding.')}, model_path)
             np.save(os.path.join(config['out'], 'validation_logits.npy'),
                     validation_predicted.numpy())
         else:
@@ -264,7 +267,7 @@ def main(config):
 
     test_texts, test_labels = splits['test']
     test_token_ids = to_token_ids(test_texts, index_for_token)
-    model.load_state_dict(torch.load(model_path))
+    model.load_state_dict(torch.load(model_path), strict=False)
     test_predicted, test_actual, test_loss = (
         predict(model, test_token_ids, test_labels, config, loss_fn))
     test_probabilities = (torch.sigmoid(test_predicted) > best_tau).int().numpy()
