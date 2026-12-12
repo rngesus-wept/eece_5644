@@ -23,56 +23,108 @@ would have been an interesting direction to take this project.}
   \centering
   \begin{tikzpicture}[
       >=Stealth,
-      node distance=1.2cm,
-      block/.style={draw, rounded corners, minimum width=1.7cm, minimum height=1.2cm, align=center}
+      block/.style={draw, rounded corners, minimum width=2.0cm, minimum height=1.0cm, align=center},
+      cell/.style={draw, minimum width=2.4cm, minimum height=0.8cm, inner sep=3pt, font=\footnotesize}
     ]
 
-    \node (x) at (0,0) {$x_1, \ldots, x_T$};
+    % Input text and tokens
+    \node (text) at (0, 0) {Text $T$};
+    \node (tok) at (0, -1.5) {$t_1, \ldots, t_L$};
+    \draw[->] (text) -- node[right, font=\small] {tokenize} (tok);
 
-    % Two independent LSTMs over the same input
-    \node[block] (fwd) at (2.9, 1.3)  {LSTM\\(forward)};
-    \node[block] (bwd) at (2.9, -1.3) {LSTM\\(backward)};
+    % Frozen pretrained embedding lookup
+    \node[block] (emb) at (0, -3.2) {GloVe\\embedding};
+    \draw[->] (tok) -- (emb);
 
-    % Merge, then classification head
-    \node[block] (cat) at (6.0, 0) {Concat};
-    \node[block, right=of cat] (drop) {Dropout};
-    \node[block, right=of drop] (lin) {Linear};
-    \node[right=of lin] (y) {logits};
+    % Two independent LSTMs, each with a recurrent loop
+    \node[block] (fwd) at (-1.9, -5.4) {LSTM\\(forward)};
+    \node[block] (bwd) at ( 1.9, -5.4) {LSTM\\(backward)};
 
-    % Input fans out to both directions
-    \draw[->] (x.east) -- (fwd.west);
-    \draw[->] (x.east) -- (bwd.west);
+    \draw[->] (emb.south) -- node[above left, font=\small] {$e_1, \ldots, e_L$} (fwd.north);
+    \draw[->] (emb.south) -- node[above right, font=\small] {$e_L, \ldots, e_1$} (bwd.north);
 
-    % Final states of each direction go to the concatenation
-    \draw[->] (fwd.east) -- node[above, sloped, font=\small] {$\overrightarrow{h}_T$} (cat.west);
-    \draw[->] (bwd.east) -- node[below, sloped, font=\small] {$\overleftarrow{h}_1$} (cat.west);
+    \draw[->] ([yshift=0.3cm]fwd.west) to[out=150, in=210, looseness=4.5]
+      node[left, font=\small] {$\overrightarrow{h}_t,\, \overrightarrow{c}_t$} ([yshift=-0.3cm]fwd.west);
+    \draw[->] ([yshift=-0.3cm]bwd.east) to[out=-30, in=30, looseness=4.5]
+      node[right, font=\small] {$\overleftarrow{h}_t,\, \overleftarrow{c}_t$} ([yshift=0.3cm]bwd.east);
 
+    % Only the final output of each cell moves on: v_L (forward) and v'_1 (backward)
+    \node[block, minimum width=2.4cm] (cat) at (0, -7.7) {Concatenate};
+    \draw[->] (fwd.south) -- node[below left, font=\small] {$v_L$} (cat.north west);
+    \draw[->] (bwd.south) -- node[below right, font=\small] {$v'_1$} (cat.north east);
+
+    % Classification head
+    \node[block] (drop) at (0, -9.5) {Dropout};
+    \node[block] (lin) at (0, -11.1) {Linear};
     \draw[->] (cat) -- (drop);
     \draw[->] (drop) -- (lin);
-    \draw[->] (lin) -- (y);
 
-    % Recurrence loops: forward above its box, backward below its box
-    \draw[->] ([xshift=0.45cm]fwd.north) to[out=60, in=120, looseness=3.5]
-      node[above] {$\overrightarrow{h}_t,\, \overrightarrow{c}_t$} ([xshift=-0.45cm]fwd.north);
-    \draw[->] ([xshift=0.45cm]bwd.south) to[out=-60, in=-120, looseness=3.5]
-      node[below] {$\overleftarrow{h}_t,\, \overleftarrow{c}_t$} ([xshift=-0.45cm]bwd.south);
+    % One logit per emotion (first, second, and last shown)
+    \node[cell] (e1) at (-4.5, -13.3) {logit(anger)};
+    \node[cell] (e2) at (-1.5, -13.3) {logit(anticipation)};
+    \node (edots) at (1.5, -13.3) {$\cdots$};
+    \node[cell] (e11) at (4.5, -13.3) {logit(trust)};
+    \draw[->] (lin.south) -- (e1.north);
+    \draw[->] (lin.south) -- (e2.north);
+    \draw[->, dotted] (lin.south) -- (edots.north);
+    \draw[->] (lin.south) -- (e11.north);
 
   \end{tikzpicture}
-  \caption{A one-layer bidirectional LSTM classifier. Two independent LSTMs
-    read the input sequence $x_1, \ldots, x_T$, one from first to last and one
-    from last to first, each feeding its hidden and cell states back into
-    itself. The final state of each direction is concatenated and passed
-    through dropout and a linear layer to produce class logits.}
+  \caption{The BiLSTM classifier. The input text $T$ is split into tokens
+    $t_1, \ldots, t_L$, each mapped to a frozen pretrained GloVe vector $e_i$.
+    One LSTM reads $e_1, \ldots, e_L$ and the other reads $e_L, \ldots, e_1$,
+    each feeding its hidden and cell states back into itself. Only the final
+    output of each LSTM ($v_L$ and $v'_1$) is kept; the two are concatenated
+    and passed through dropout and a linear layer, which produces one logit
+    per emotion.}
   \label{fig:bilstm-diagram}
 \end{figure}
 
 For our work we will use a one-layer BiLSTM model with a dropout between the
 BiLSTM layer and the linear head (Figure~\ref{fig:bilstm-diagram}). Inputs will
 be encoded using GloVe embeddings, which are described
-by~\citet{pennington2014glove}. We begin with a version trained on Wikipedia and
-Gigaword 5 in 2014, then switch to a version trained on Twitter in
+by~\citet{pennington2014glove}. We began with a version trained on Wikipedia and
+Gigaword 5 in 2014, then switched to a version trained on Twitter in
 2014~\citep{pennington2014glove6b,pennington2014glovetwitter}.\footnote{We are
 aware of updated GloVe vectors from 2025 and might have been interested in
 trying those out despite the potential leakage from using embeddings trained
 after our inputs. Alas, the host at \texttt{nlp.stanford.edu} has been down for
-at least the last year.}
+at least the past year.}
+
+During training, we minimize the loss computed by PyTorch's
+\texttt{nn.BCEWithLogitsLoss}, which is analogous to (cross-entropy) \(\circ\)
+(sigmoid). For most of our runs we weight each loss by the ratio of its negative
+frequency to its positive frequency. Each emotion is represented in less than
+half of the training data, so the intent here is to weigh against strategies
+that effectively discard the data and classify everything as negative. The
+effect is strongest for the rarest classes, which are only present about 5\% of
+the time each. Choosing to reweight losses in this way is expected to improve
+recall -- we miss fewer of the instances of rare classes -- but will make
+precision worse since the model is incentivized to slightly overguess
+``positive'' in general.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Label & $n_j$ & freq (\%) & pos\_weight \\
+\midrule
+anger        & 2{,}544 & 37.2 & 1.69 \\
+anticipation &   978   & 14.3 & 5.99 \\
+disgust      & 2{,}602 & 38.1 & 1.63 \\
+fear         & 1{,}242 & 18.2 & 4.51 \\
+joy          & 2{,}477 & 36.2 & 1.76 \\
+love         &   700   & 10.2 & 8.77 \\
+optimism     & 1{,}984 & 29.0 & 2.45 \\
+pessimism    &   795   & 11.6 & 7.60 \\
+sadness      & 2{,}008 & 29.4 & 2.41 \\
+surprise     &   361   &  5.3 & 17.94 \\
+trust        &   357   &  5.2 & 18.15 \\
+\bottomrule
+\end{tabular}
+\caption{\small Per-label frequency in the SemEval-2018 English E-c training split
+($N = 6{,}838$ tweets; labels may co-occur) and the resulting positive-class
+weight $\frac{N - n_j}{n_j}$ used in the BCE loss when class balancing is
+enabled.}
+\label{tab:posweights}
+\end{table}
