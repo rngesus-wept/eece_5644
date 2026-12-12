@@ -16,85 +16,34 @@
 \maketitle
 
 \begin{abstract}
-Abstract goes here.
+%% I pulled this from Yogesh's Google doc at 5 PM on Friday. Make sure it gets
+%% updated if there are additional changes on that end.
+Sentiment analysis usually reduces text to positive, negative or neutral, but
+people express a much richer range of emotions, often several at once. We study
+multi-label emotion classification on the English portion of the SemEval-2018
+Task 1 E-c dataset (6,838 training, 886 validation and 3,259 test tweets). We
+reduce its 11 emotions to the eight basic emotions in the inner circle of
+Plutchik's wheel: anger, anticipation, disgust, fear, joy, sadness, surprise and
+trust. We compare four families of models on the same splits. The first is
+classical machine learning: an SVM on word unigrams (the official baseline), and
+logistic regression and linear SVMs on TF-IDF features. The second is a
+recurrent network: a BiLSTM with attention. The third is fine-tuned
+transformers: BERT, RoBERTa, the Twitter-pretrained TimeLM model, and a
+SpanEmo-style model that adds the emotion names to the input and a loss that
+uses correlations between emotions. The fourth is large language models prompted
+with zero or a few examples. We tune hyperparameters for each model on the
+validation set and choose a separate decision threshold for each emotion to
+handle the rarest classes, surprise and trust, which each appear in only about
+5\% of tweets. We report Jaccard accuracy, the official metric, along with
+micro-F1 and macro-F1. [The best model, X, reached a Jaccard accuracy of X and a
+  macro-F1 of X on the test set.] [Fine-tuned transformers beat the classical
+  baselines by X points, and few-shot LLMs scored X.] [The hardest emotions were
+  X and X, which were most often confused with X.] These results show how much
+each step from classical models to transformers and LLMs adds for fine-grained
+emotion detection, and where current models still fall short.
 \end{abstract}
 
-\section{Proposal}
-We propose to better understand how emotions in text can be categorized, and
-which models gauge sentiment best with the same test, training, and validation
-sets. We focus on emotion detection and discernment between different emotions
-in particular, where a more common task like sentimental analysis might only
-predict sentiment as a polarity. We're curious to see how we can apply the
-fundamentals we've learned in this class to observe how different models can
-accurately categorize more specific emotions.
-
-There are a few datasets we might potentially use, which along with the papers
-that accompany them give some notion of the progress in this field. The
-SemEval-2018 competition Task 1 was for exactly this kind of emotion detection,
-with an accompanying dataset of labelled tweets for a wide range of basic
-emotions, e.g. anger, disgust, optimism, surprise, trust
-\citep{mohammad2018semeval}. The best-performing team on the English portion of
-the dataset used an ensemble of deep neural networks along with lexicon-derived
-features. In 2020 a portion of this original dataset was extracted for a
-benchmark (TweetEval) and used to test RoBERTa, a pretrained, transformer-based
-encoder-only model \citep{barbieri2020tweeteval}. In 2024, Zhang et al.
-undertook a ``multifaceted analysis of subjective text'' (MAST;
-\citealp{zhang2024sentiment}) to examine this type of finer-grained splitting
-between emotional aspects using increasingly popular LLMs---specifically two
-open source Flan models and two proprietary OpenAI models---wherein the model is
-already trained on some wider corpus and the task is put to it directly with few
-or even zero specific examples. It also compared these LLMs to small language
-models (SLMs), and the latter actually achieved better results on {\it almost
-  every task in this survey}, including the MAST task, than the LLMs of the
-time.
-
-After deeper research, we expect to develop a hypothesis on how different models
-would rank in their ability to categorize emotions through text analysis. Our
-goal is to use our model fine tuning experiment to create a ranking of our own,
-and compare the result to our original hypothesis. This experiment is also a
-test for us to see how far we could take the specificity of emotion
-categorization, and determine a balance between increased specificity while also
-reducing overcomplication.
-
-Our general approach will be to regard emotion detection as a classification
-task (rather than multiple compared regression tasks). We will set this task
-against the following models:
-\begin{itemize}
-\item SVM on word unigrams
-  \begin{itemize}
-  \item This is the official baseline.
-  \end{itemize}
-\item Statistical Models
-  \begin{itemize}
-  \item TF-IDF based encoding with Logistic Regression and/or LinearSVC, we can
-    pick this for comparison analysis between ML, DL, Transformer and LLM.
-  \end{itemize}
-\item One deep learning model
-  \begin{itemize}
-  \item BiLSTM, TCS Research, and PlusEmo2Vec achieved the best results on the
-    SemEval-2018 task; we'll see if we can get our hands on one of those.
-  \end{itemize}
-\item Transformer-based deep learning models
-  \begin{itemize}
-  \item RoBERTa base, BERT base and Twitter-RoBERTa (TimeLM)
-  \item SpanEmo (BERT-base + emotion names in the input + a label-correlation
-    loss) gave the best result from the papers; a little on the ambitious side
-    of models as hyperparameter tuning is required for the best results.
-  \end{itemize}
-\item Few-shot LLM model
-  \begin{itemize}
-  \item Qwen/llama/FlanT5-XXL/Gemini. These are proprietary models accessible
-    via API, so it's unlikely we'll be able to do any proper training; any
-    tuning will probably have to be through context.
-  \item We will give LLM a few 2 to 5 (or up to 10) input-output examples and
-    then test the LLM on unknown data.
-  \end{itemize}
-\end{itemize}
-
-Once completed, if we prove our hypothesis, our results may serve as a
-reverification of the novel ideas in other existing research and literature. It
-could be used as a reference for others to pull from as further evidence and
-reasoning for selecting emotion categorization models.
+\input{bilstm/bilstm}
 
 \section*{AI Usage Disclosure}
 An LLM was used for \LaTeX\ formatting assistance only.

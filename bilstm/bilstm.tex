@@ -1,0 +1,78 @@
+\section{Bidirectional Long Short-Term Memory}
+
+For our first neural network-based approach we use a single-layer bidirectional
+long short-term memory (BiLSTM) classifier. Long short-term memory (LSTM) cells
+take in an arbitrary-length sequence and process one element at a time, using a
+recurrent link and some internal state to retain some residual memory of what
+it's seen. A bidirectional version just has two such cells, but one of them
+iterates through the sequence in reverse order.
+
+LSTM was introduced in 1997, and BiLSTM in
+2005~\citep{hochreiter1997lstm,graves2005bilstm}. Both were somewhat popular at
+the time of SemEval 2018. In February, \citet{peters2018elmo} published a
+preprint on ELMo (Embeddings from Language Models) representations of words,
+which come from a two-level BiLSTM model. The meta-analysis SemEval-2018 Task 1
+paper (published in June of that year) counts at least 6 teams out of 33 using
+them for the E-c task, tied with logistic regression, random forest, and
+SVM.\footnote{From what the paper reports, none of the teams used ELMo. Either
+it got buried in the individual teams' submissions, or the technique was simply
+too new to be included. We also won't use it due to time constraints, but it
+would have been an interesting direction to take this project.}
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[
+      >=Stealth,
+      node distance=1.2cm,
+      block/.style={draw, rounded corners, minimum width=1.7cm, minimum height=1.2cm, align=center}
+    ]
+
+    \node (x) at (0,0) {$x_1, \ldots, x_T$};
+
+    % Two independent LSTMs over the same input
+    \node[block] (fwd) at (2.9, 1.3)  {LSTM\\(forward)};
+    \node[block] (bwd) at (2.9, -1.3) {LSTM\\(backward)};
+
+    % Merge, then classification head
+    \node[block] (cat) at (6.0, 0) {Concat};
+    \node[block, right=of cat] (drop) {Dropout};
+    \node[block, right=of drop] (lin) {Linear};
+    \node[right=of lin] (y) {logits};
+
+    % Input fans out to both directions
+    \draw[->] (x.east) -- (fwd.west);
+    \draw[->] (x.east) -- (bwd.west);
+
+    % Final states of each direction go to the concatenation
+    \draw[->] (fwd.east) -- node[above, sloped, font=\small] {$\overrightarrow{h}_T$} (cat.west);
+    \draw[->] (bwd.east) -- node[below, sloped, font=\small] {$\overleftarrow{h}_1$} (cat.west);
+
+    \draw[->] (cat) -- (drop);
+    \draw[->] (drop) -- (lin);
+    \draw[->] (lin) -- (y);
+
+    % Recurrence loops: forward above its box, backward below its box
+    \draw[->] ([xshift=0.45cm]fwd.north) to[out=60, in=120, looseness=3.5]
+      node[above] {$\overrightarrow{h}_t,\, \overrightarrow{c}_t$} ([xshift=-0.45cm]fwd.north);
+    \draw[->] ([xshift=0.45cm]bwd.south) to[out=-60, in=-120, looseness=3.5]
+      node[below] {$\overleftarrow{h}_t,\, \overleftarrow{c}_t$} ([xshift=-0.45cm]bwd.south);
+
+  \end{tikzpicture}
+  \caption{A one-layer bidirectional LSTM classifier. Two independent LSTMs
+    read the input sequence $x_1, \ldots, x_T$, one from first to last and one
+    from last to first, each feeding its hidden and cell states back into
+    itself. The final state of each direction is concatenated and passed
+    through dropout and a linear layer to produce class logits.}
+  \label{fig:bilstm-diagram}
+\end{figure}
+
+For our work we will use a one-layer BiLSTM model with a dropout between the
+BiLSTM layer and the linear head (Figure~\ref{fig:bilstm-diagram}). Inputs will
+be encoded using GloVe embeddings, which are described
+by~\citet{pennington2014glove}. We begin with a version trained on Wikipedia and
+Gigaword 5 in 2014, then switch to a version trained on Twitter in
+2014~\citep{pennington2014glove6b,pennington2014glovetwitter}.\footnote{We are
+aware of updated GloVe vectors from 2025 and might have been interested in
+trying those out despite the potential leakage from using embeddings trained
+after our inputs. Alas, the host at \texttt{nlp.stanford.edu} has been down for
+at least the last year.}
