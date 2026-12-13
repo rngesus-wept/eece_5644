@@ -1,11 +1,12 @@
 \section{Bidirectional Long Short-Term Memory}
 
 For our first neural network-based approach we use a single-layer bidirectional
-long short-term memory (BiLSTM) classifier. Long short-term memory (LSTM) cells
-take in an arbitrary-length sequence and process one element at a time, using a
-recurrent link and some internal state to retain some residual memory of what
-it's seen. A bidirectional version just has two such cells, but one of them
-iterates through the sequence in reverse order.
+long short-term memory (BiLSTM) classifier (Figure~\ref{fig:bilstm-diagram}). An
+LSTM reads a sequence one element at a time through a recurrent state; the
+bidirectional form runs two of them in opposite directions. Our task labels the
+input tweet as a whole rather than needing to extract state at any single
+position, so we keep only the final state from each cell, concatenated, as a
+fixed-size digest of the sequence.
 
 LSTM was introduced in 1997, and BiLSTM in
 2005~\citep{hochreiter1997lstm,graves2005bilstm}. Both were somewhat popular at
@@ -107,7 +108,9 @@ occurring in neither table.
 
 During training, we minimize the loss computed by PyTorch's
 \texttt{nn.BCEWithLogitsLoss}, which is analogous to (cross-entropy) \(\circ\)
-(sigmoid). For most of our runs we weight each loss by the ratio of its negative
+(sigmoid). Because the loss is binary and applied per emotion, the eleven
+outputs are independent sigmoids; in particular, no label's evidence informs
+another's. For most of our runs we weight each loss by the ratio of its negative
 frequency to its positive frequency. Each emotion is represented in less than
 half of the training data, so the intent here is to weigh against strategies
 that effectively discard the data and classify everything as negative. The
@@ -144,12 +147,16 @@ enabled.}
 \label{tab:posweights}
 \end{table}
 
-During validation, we picked the probability threshold (among multiples of 5\%)
-that resulted in the best Jaccard score. This did not affect training directly,
-except that we used the resulting Jaccard score as a measure of how well the
-model was doing (as opposed to, say, always looking at the Jaccard score at
-threshold 50\%). We track this value because we allowed the model to train until
-this score failed to improve for five epochs in a row, at which point we suspect
-overfitting and go back to the version of the model that yielded the high score.
+During validation, we picked a single probability threshold (among multiples of
+5\%) that resulted in the best Jaccard score. This threshold was shared by all
+eleven emotions. This did not affect training directly, except that we used the
+resulting Jaccard score as a measure of how well the model was doing (as opposed
+to, say, always looking at the Jaccard score at threshold 50\%). We tracked this
+value because we allowed the model to train until this score failed to improve
+against validation for five epochs in a row, at which point we suspected
+overfitting and went back to the version of the model that yielded the high
+score. The threshold we then applied to the test set is the one swept at that
+same epoch, so the restored model and its operating threshold are frozen
+together.
 
 \subsection{Methods}
