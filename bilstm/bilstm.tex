@@ -70,13 +70,12 @@ would have been an interesting direction to take this project.}
     \draw[->] (lin.south) -- (e11.north);
 
   \end{tikzpicture}
-  \caption{The BiLSTM classifier. The input text $T$ is split into tokens
-    $t_1, \ldots, t_L$, each mapped to a frozen pretrained GloVe vector $e_i$.
-    One LSTM reads $e_1, \ldots, e_L$ and the other reads $e_L, \ldots, e_1$,
-    each feeding its hidden and cell states back into itself. Only the final
-    output of each LSTM ($v_L$ and $v'_1$) is kept; the two are concatenated
-    and passed through dropout and a linear layer, which produces one logit
-    per emotion.}
+  \caption{The BiLSTM classifier. The input text $T$ is split into tokens $t_1,
+    \ldots, t_L$, each mapped to a pretrained GloVe vector $e_i$. One LSTM reads
+    $e_1, \ldots, e_L$ and the other reads $e_L, \ldots, e_1$, each feeding its
+    hidden and cell states back into itself. Only the final output of each LSTM
+    ($v_L$ and $v'_1$) is kept; the two are concatenated and passed through
+    dropout and a linear layer, which produces one logit per emotion.}
   \label{fig:bilstm-diagram}
 \end{figure}
 
@@ -89,7 +88,22 @@ Gigaword 5 in 2014, then switched to a version trained on Twitter in
 aware of updated GloVe vectors from 2025 and might have been interested in
 trying those out despite the potential leakage from using embeddings trained
 after our inputs. Alas, the host at \texttt{nlp.stanford.edu} has been down for
-at least the past year.}
+at least the past year.} We don't adjust the embeddings in any way for this
+exercise.
+
+The switch-up in GloVe versions also required a change in tokenizer. The
+Wikipedia version of GloVe, for example, has embeddings for digit-bearing words
+like ``2014'' and ``2nd''. When we switched to the version trained on Twitter we
+updated the tokenizer to rewrite the input string in an attempt to cover these
+sorts of gaps, abstracting away years as just ``year'' and spelling out words
+like ``second''. Conversely, the Wikipedia version is missing more recent
+Internetisms like ``lmao'' and ``idk'' (along with a completely different
+interpretation of the abbreviation ``af''), which are especially useful for
+evaluating emotionality in text. While the change in embedding library is
+expected to improve performance (both for the vocabulary reason and just due to
+its better adjacency to the dataset), we'll have to see if changing the
+tokenizer to accommodate Twitter-GloVe also makes runs against Wikipedia-GloVe
+worse.
 
 During training, we minimize the loss computed by PyTorch's
 \texttt{nn.BCEWithLogitsLoss}, which is analogous to (cross-entropy) \(\circ\)
@@ -101,7 +115,8 @@ effect is strongest for the rarest classes, which are only present about 5\% of
 the time each. Choosing to reweight losses in this way is expected to improve
 recall -- we miss fewer of the instances of rare classes -- but will make
 precision worse since the model is incentivized to slightly overguess
-``positive'' in general.
+``positive'' in general. We'll revisit this choice when we look at the results
+of this experimentation.
 
 \begin{table}[t]
 \centering
@@ -128,3 +143,13 @@ weight $\frac{N - n_j}{n_j}$ used in the BCE loss when class balancing is
 enabled.}
 \label{tab:posweights}
 \end{table}
+
+During validation, we picked the probability threshold (among multiples of 5\%)
+that resulted in the best Jaccard score. This did not affect training directly,
+except that we used the resulting Jaccard score as a measure of how well the
+model was doing (as opposed to, say, always looking at the Jaccard score at
+threshold 50\%). We track this value because we allowed the model to train until
+this score failed to improve for five epochs in a row, at which point we suspect
+overfitting and go back to the version of the model that yielded the high score.
+
+\subsection{Methods}
