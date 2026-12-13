@@ -1,0 +1,164 @@
+%% svm_baseline.tex — SVM on word unigrams (official baseline).
+%% Include from main.tex (repo root) with \input{margaret_svm_baseline/svm_baseline}.
+%% LaTeX resolves paths from main.tex's folder, hence the margaret_svm_baseline/ prefix
+%% on the figures. Figures are copied from out/plots/ (made by plot_svm.py) into
+%% margaret_svm_baseline/figures/svm/.
+
+\section{SVM on Word Unigrams}
+\label{sec:svm}
+
+For our baseline, we reimplemented the official baseline of SemEval-2018 Task 1,
+subtask E-c \citep{mohammad2018semeval}, which the task paper only describes as
+``a baseline SVM system using just word unigrams as features.'' Our
+implementation trains a linear SVM per emotion using scikit-learn's LinearSVC
+\citep{pedregosa2011scikit, fan2008liblinear} on binary unigram features, with
+balanced class weights to ensure rarer emotions are not ignored in
+classification.
+
+Prior to feature extraction, we preprocessed the data by replacing URLs and user
+mentions with placeholder tokens and tokenizing each tweet with NLTK's
+TweetTokenizer \citep{bird2009nltk}. We then built binary bag-of-words features
+with scikit-learn's CountVectorizer, discarding words appearing in less than two
+training tweets.
+
+With this model, we ran three experiments. First, we swept the regularization
+parameter $C$ on a log scale and selected the value with the highest validation
+Jaccard, the official task metric. Second, to explore whether a nonlinear
+decision boundary would improve our metrics, we compared our linear SVM with
+kernel SVMs \citep{chang2011libsvm}: an RBF kernel over varying combinations of
+$C$ and $\gamma$ values, and a degree-2 polynomial kernel over $C$, evaluated on
+the validation set. Third, we optimized our final linear model by tuning the
+decision thresholds for each emotion to maximize mean Jaccard, based on 5-fold
+out-of-fold predictions on the training set. We report two variations of the
+threshold: an unconstrained threshold, and one with capped thresholds to ensure
+every emotion is still predicted at least half as often as it occurs in the
+training set.
+
+\subsection{Tuning C}
+\label{sec:svm-c}
+
+Figure~\ref{fig:svm-c-sweep} shows validation scores for the linear SVM across
+$C$, computed over the 11 different emotions, with a default decision threshold
+of 0. Our validation Jaccard peaks at 0.443 at $C = 0.03$. We retrained the
+model with this $C$ value on the training set, and evaluated it on the test set,
+for a test Jaccard of 0.438, micro-F1 of 0.572 and macro-F1 of 0.482. The
+official SVM-unigram baseline reports a test Jaccard of 0.442 and micro-F1 of
+0.570 \citep[Table~11]{mohammad2018semeval}, so our implementation aligns
+closely. We had a higher macro-F1 result (0.482 vs.\ 0.443), potentially due to
+the balanced class weights, although the task paper does not outline the
+settings of the baseline. This model is our baseline that we try to improve upon
+in the following experiments.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\linewidth]{margaret_svm_baseline/figures/svm/svm_c_sweep.pdf}
+  \caption{Validation Jaccard, micro-F1 and macro-F1 of the unigram SVM across
+    $C$. The dashed line marks the selected $C$.}
+  \label{fig:svm-c-sweep}
+\end{figure}
+
+\subsection{Kernel comparison}
+\label{sec:svm-kernels}
+
+While Linear SVMs are the standard choice for sparse bag-of-words features, the
+task paper does not specify the kernel. Therefore, we also explored whether a
+nonlinear kernel would improve results. Based on this exploration, the best RBF
+kernel reached a validation Jaccard of 0.436 ($C = 10$, $\gamma = 0.01$),
+within noise of the linear SVM's 0.443, and the best degree-2 polynomial kernel
+reached only 0.341 ($C = 10$). Neither kernel performed better than the linear
+SVM, supporting our decision in choosing the simpler and faster linear model.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\linewidth]{margaret_svm_baseline/figures/svm/svm_rbf_heatmap.pdf}
+  \caption{Validation Jaccard of the RBF-kernel SVM across $C$ and $\gamma$. The
+    color scale tops out at the linear SVM's validation Jaccard (0.443).}
+  \label{fig:svm-rbf}
+\end{figure}
+
+\subsection{Per-emotion performance}
+\label{sec:svm-per-emotion}
+
+Figure~\ref{fig:svm-per-emotion} breaks down the baseline's test F1 by emotion
+and explains the gap between micro-F1 (0.572) and macro-F1 (0.482). The model
+performs well on common emotions such as joy (0.76) and anger (0.66) but poorly
+on the rare ones like surprise (0.17) and trust (0.13). These appear in only
+about 5\% of training tweets, too few to learn reliable word cues. Because the
+balanced class weights make missing rare emotions much more costly than a false
+alarm, the model predicts rare emotions more often than they occur. For example,
+trust is predicted 363 times but appears only 153 times in our test set.
+Frequency is not the only factor. Anticipation (0.29) and pessimism (0.32) score
+below love (0.54) even though they're more frequent, potentially because they
+lack distinctive vocabulary, overlapping with optimism and sadness. As the
+default decision threshold of 0 targets the objective of catching rare emotions
+rather than maximizing Jaccard, and the effect of this threshold differs by
+emotion, there is motivation to tune a separate threshold for each emotion.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\linewidth]{margaret_svm_baseline/figures/svm/svm_per_emotion.pdf}
+  \caption{Per-emotion test F1 of the baseline SVM (default threshold 0).
+    Emotions are sorted by their share of training tweets, shown in brackets;
+    the dashed line marks macro-F1.}
+  \label{fig:svm-per-emotion}
+\end{figure}
+
+\subsection{Threshold tuning}
+\label{sec:svm-thresholds}
+
+We split the training set into five folds. For each fold, we trained the SVM on
+the other four and scored the held-out fold, so every training tweet was scored
+by a model that had not seen it. On these out-of-fold scores, a grid of
+thresholds was searched for each emotion by coordinate ascent and the
+combination that maximized mean Jaccard was kept. The thresholds were then
+applied to the final model's validation and test scores.
+
+Tuning solely to improve Jaccard raised test Jaccard from 0.438 to 0.479 and
+micro-F1 from 0.572 to 0.603, but lowered macro-F1 from 0.482 to 0.434
+(Figure~\ref{fig:svm-thr-metrics}). Figures~\ref{fig:svm-thr-per-emotion}
+and~\ref{fig:svm-thr-pred-rate} show why. The tuning raised the thresholds of
+the rarer emotions so far that they were rarely predicted, reversing the point
+of class balancing. Unlike previously where trust was predicted 2.4 times more
+than it occurred, with the tuned thresholds, trust was predicted only 3 times on
+the test set, and its F1 dropped to 0.01. Since Jaccard is averaged over tweets,
+removing the frequent false alarms improves the metric more than any losses from
+missing a rare emotion.
+
+To balance this trade-off, the capped variant was explored, requiring every
+emotion to be predicted at least half as often as it occurs in the training set.
+With the cap, test Jaccard (0.478) and micro-F1 (0.601) are still improved from
+the baseline, while macro-F1 partly recovers to 0.459, just a bit below the
+untuned baseline's 0.482.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\linewidth]{margaret_svm_baseline/figures/svm/svm_threshold_metrics.pdf}
+  \caption{Test Jaccard, micro-F1 and macro-F1 for the three threshold
+    variants.}
+  \label{fig:svm-thr-metrics}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\linewidth]{margaret_svm_baseline/figures/svm/svm_threshold_per_emotion.pdf}
+  \caption{Per-emotion test F1 for the three threshold variants.}
+  \label{fig:svm-thr-per-emotion}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\linewidth]{margaret_svm_baseline/figures/svm/svm_threshold_pred_rate.pdf}
+  \caption{Ratio of predicted to true counts per emotion on the test set for the
+    three threshold variants. The dashed line marks a ratio of 1.}
+  \label{fig:svm-thr-pred-rate}
+\end{figure}
+
+\subsection{Summary}
+\label{sec:svm-summary}
+
+Our reimplementation of the SVM word-unigram baseline reproduces the official
+test Jaccard (0.438 vs.\ 0.442), and the kernel comparison shows that a linear
+SVM is the right choice for these features. Per-emotion threshold tuning raised
+test Jaccard to 0.479, but at the cost of the rarest emotions. Capping the
+thresholds kept most of that gain (Jaccard 0.478, micro-F1 0.601) while reducing
+the loss in macro-F1 (0.459).
