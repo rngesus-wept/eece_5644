@@ -42,7 +42,7 @@ def _save(fig, path):
 METRIC_LABELS = {"jaccard": "Jaccard (primary)", "micro_f1": "Micro F1", "macro_f1": "Macro F1"}
 
 
-def model_intervals(table, n_test, path):
+def model_intervals(table, n_test, path, title="Test scores by model (shared threshold)"):
     """One row per model, one panel per metric: the test score and its 95%
     bootstrap interval."""
     table = table.sort_values("jaccard").reset_index(drop=True)
@@ -51,9 +51,9 @@ def model_intervals(table, n_test, path):
     fig, axes = plt.subplots(1, 3, figsize=(11, 1.4 + 0.62 * len(table)), sharey=True)
     for ax, metric in zip(axes, METRIC_LABELS):
         low, high, value = table[f"{metric}_low"], table[f"{metric}_high"], table[metric]
-        ax.hlines(rows, low, high, color=SERIES[0], linewidth=2, capstyle="round")
-        ax.plot(value, rows, "o", color=SERIES[0], markersize=9, markeredgecolor=SURFACE,
-                markeredgewidth=2, zorder=3)
+        ax.errorbar(value, rows, xerr=[value - low, high - value], fmt="none", ecolor=SERIES[0], elinewidth=1.5,
+                    capsize=5, capthick=1.5)
+        ax.plot(value, rows, "o", color=SERIES[0], markersize=5, zorder=3)
         span = max(high.max() - low.min(), 1e-6)
         for row, v, hi in zip(rows, value, high):
             ax.text(hi + 0.04 * span, row, f"{v:.3f}", va="center", fontsize=9, color=INK)
@@ -64,13 +64,13 @@ def model_intervals(table, n_test, path):
     axes[0].set_yticks(rows, labels)
     axes[0].tick_params(axis="y", labelcolor=INK)
     axes[0].set_ylim(-0.6, len(table) - 0.4)
-    _titles(axes[0], "Test scores by model (shared threshold)",
+    _titles(axes[0], title,
             f"Dot: estimate. Line: 95% bootstrap interval. {n_test:,} test tweets.",
             pad=0.25 / max(len(table), 1))
     _save(fig, path)
 
 
-def emotion_f1(per_emotion, model_order, emotions, path):
+def emotion_f1(per_emotion, model_order, emotions, path, title="Test F1 per emotion (shared threshold)"):
     """Test F1 for each emotion (rows) and model (columns), labelled with values."""
     models = [m for m in model_order if m in set(per_emotion["model"])]
     grid = per_emotion.pivot(index="emotion", columns="model", values="f1").reindex(index=emotions, columns=models)
@@ -93,7 +93,7 @@ def emotion_f1(per_emotion, model_order, emotions, path):
     bar.outline.set_visible(False)
     bar.ax.tick_params(colors=MUTED, length=0, labelsize=8)
     bar.set_label("Test F1", fontsize=9, color=MUTED)
-    ax.text(0, 1.16, "Test F1 per emotion (shared threshold)", transform=ax.transAxes, fontsize=12,
+    ax.text(0, 1.16, title, transform=ax.transAxes, fontsize=12,
             fontweight="bold", color=INK, va="bottom")
     ax.text(0, 1.10, "In brackets: test tweets with that emotion.", transform=ax.transAxes, fontsize=9,
             color=MUTED, va="bottom")

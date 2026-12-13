@@ -1,0 +1,2 @@
+model,thresholds,features,params,val_jaccard,val_micro_f1,val_macro_f1,jaccard,micro_f1,macro_f1,jaccard_low,jaccard_high,micro_f1_low,micro_f1_high,macro_f1_low,macro_f1_high
+Combined model,best set,tweet words 1+2gram+char,"{""first_stage"": {""lr"": 3.0, ""nblr"": 1.0, ""mnb"": 0.1, ""bnb"": 0.3}, ""second_stage_C"": 0.1}",0.5764121788670322,0.680071492403932,0.5245850879178985,0.5650268852554831,0.6657650457982418,0.5073773654930115,0.5541117363637692,0.575834611844124,0.655860674900787,0.675229334555563,0.49602523468457793,0.5182206605962698
