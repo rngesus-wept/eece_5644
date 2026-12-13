@@ -20,8 +20,9 @@ it got buried in the individual teams' submissions, or the technique was simply
 too new to be included. We also won't use it due to time constraints, but it
 would have been an interesting direction to take this project.}
 
-\begin{figure}[t]
+\begin{figure}[htb]
   \centering
+  \scalebox{0.9}{%
   \begin{tikzpicture}[
       >=Stealth,
       block/.style={draw, rounded corners, minimum width=2.0cm, minimum height=1.0cm, align=center},
@@ -70,7 +71,7 @@ would have been an interesting direction to take this project.}
     \draw[->, dotted] (lin.south) -- (edots.north);
     \draw[->] (lin.south) -- (e11.north);
 
-  \end{tikzpicture}
+  \end{tikzpicture}}
   \caption{The BiLSTM classifier. The input text $T$ is split into tokens $t_1,
     \ldots, t_L$, each mapped to a pretrained GloVe vector $e_i$. One LSTM reads
     $e_1, \ldots, e_L$ and the other reads $e_L, \ldots, e_1$, each feeding its
@@ -92,17 +93,20 @@ after our inputs. Alas, the host at \texttt{nlp.stanford.edu} has been down for
 at least the past year.} We don't adjust the embeddings in any way for this
 exercise.
 
-The switch-up in GloVe versions also required a change in tokenizer. The
-Wikipedia version of GloVe, for example, has embeddings for digit-bearing words
-like ``2014'' and ``2nd''. When we switched to the version trained on Twitter we
+Our baseline tokenizer, based on misses against the Wikipedia-GloVe library, did
+lowercasing, URL deletion, quote normalization, contraction splitting, and
+elided the Twitter-common prefixes ``\#'' and ``@''. On top of this, the
+switch-up in GloVe versions also required a change in tokenizer. The Wikipedia
+version of GloVe, for example, has embeddings for digit-bearing words like
+``2014'' and ``2nd''. When we switched to the version trained on Twitter we
 updated the tokenizer to rewrite the input string in an attempt to cover these
 sorts of gaps, abstracting away years as just ``year'' and spelling out words
 like ``second''. Conversely, the Wikipedia version is missing more recent
 Internetisms like ``lmao'' and ``idk'' (along with a completely different
 interpretation of the abbreviation ``af''), which are especially useful for
-evaluating emotionality in text. We expected the change in embedding library is
-to improve performance both due to its adjacency to the dataset and due to the
-hit rate of tokens against each: 93.38\% of our input tokens are recognized by
+evaluating emotionality in text. We expected the change in embedding library to
+improve performance both due to its adjacency to the dataset and due to the hit
+rate of tokens against each: 93.38\% of our input tokens are recognized by
 Wikipedia-GloVe versus 94.5\% by Twitter-Glove, with 5.23\% of the tokens
 occurring in neither table.
 
@@ -121,8 +125,9 @@ precision worse since the model is incentivized to slightly overguess
 ``positive'' in general. We'll revisit this choice when we look at the results
 of this experimentation.
 
-\begin{table}[t]
-\centering
+\begin{table}[htb]
+  \centering
+  \scalebox{0.9}{%
 \begin{tabular}{lrrr}
 \toprule
 Label & $n_j$ & freq (\%) & pos\_weight \\
@@ -139,7 +144,7 @@ sadness      & 2{,}008 & 29.4 & 2.41 \\
 surprise     &   361   &  5.3 & 17.94 \\
 trust        &   357   &  5.2 & 18.15 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{\small Per-label frequency in the SemEval-2018 English E-c training split
 ($N = 6{,}838$ tweets; labels may co-occur) and the resulting positive-class
 weight $\frac{N - n_j}{n_j}$ used in the BCE loss when class balancing is
@@ -160,3 +165,62 @@ same epoch, so the restored model and its operating threshold are frozen
 together.
 
 \subsection{Methods}
+
+The general format of our experimentation runs was to pick a configuration and
+then run it against eight pre-selected RNG seeds, using the same set of seeds
+for each configuration. All runs share the same train/validation/test splits,
+loss function, threshold sweep, and early-exit protocol described above. We
+describe each phase in the order it was run, modifications we made to the
+scripting that happened along the way. Overall, the intent was to examine
+changes due to the following hyperparameters:
+\vspace*{-6pt}
+\begin{itemize}
+\item batch size (default: 64; also tried 32 and 96),
+\item per-batch learning rate (default: \(1 \times 10^{-3}\); also tried
+  \(1 \times 10^{-4}, 3 \times 10^{-4}, 3 \times 10^{-3}, 1 \times 10^{-2}\)),
+\item dropout ratio (default: 0.3; also tried 0.05, 0.1, 0.2, 0.4), and
+\item LSTM output width (``\texttt{hidden}'', default: 128; also tried 64, 96,
+  160), with these first four hyperparameters generally only exercised one at a
+  time;
+\item Wikipedia-GloVe versus Twitter-GloVe;
+\item two versions of the tokenizer, described above;
+\item presence or absence of class-based loss reweighting.
+\end{itemize}
+
+In addition, having done independent runs on batch size, learning rate, dropout,
+and LSTM output width, we tried some runs combining the values that got the best
+result in each hyperparameter to see what their joint performance would be. This
+last batch of runs used eight seeds that weren't used for any of the earlier
+batches.
+
+Specifically, the runs proceeded in this order:
+\vspace*{-6pt}
+\begin{enumerate}
+\item Using Wikipedia-GloVe, the first version of our tokenizer, class-based
+  loss reweighting, and fixed hidden-width 64 (due to a scripting bug):
+  \begin{itemize}
+  \item default values (\(1 \times 8\) runs);
+  \item each other batch size value, holding the others at default (\(2 \times 8\) runs);
+  \item each other learning rate value, holding the others at default (\(4 \times 8\) runs);
+  \item each other dropout ratio, holding the others at default (\(4 \times 8\) runs).
+  \end{itemize}
+\item One run with all default values using version of the model with two BiLSTM layers.
+\item Using Wikipedia-GloVe, the first version of our tokenizer, class-based
+  loss reweighting, and with hidden-width now correctly articulated with a
+  default of 128:
+  \begin{itemize}
+  \item default values (\(1 \times 8\) runs);
+  \item each other batch size value, holding the others at default (\(2 \times 8\) runs);
+  \item each other learning rate value, holding the others at default (\(4 \times 8\) runs);
+  \item each other dropout ratio, holding the others at default (\(4 \times 8\) runs); and
+  \item each other hidden width value, holding the others at default (\(3 \times 8\) runs).
+  \end{itemize}
+\item Using the second version of our tokenizer, class-based loss reweighting,
+  and an adjustment of the epoch cap from 40 to 100 after observing that the
+  runs with the lowest learning-rates had not converged by epoch 40:
+  \begin{itemize}
+  \item all runs described in item 3, against Twitter-GloVE (\(14 \times 8\) runs);
+  \item all runs described in item 3, against Wikipedia-Glove (this differs from
+    the original set because we have changed the tokenizer) (\(14 \times 8\) runs).
+  \end{itemize}
+\end{enumerate}
