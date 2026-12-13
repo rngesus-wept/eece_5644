@@ -99,11 +99,11 @@ sorts of gaps, abstracting away years as just ``year'' and spelling out words
 like ``second''. Conversely, the Wikipedia version is missing more recent
 Internetisms like ``lmao'' and ``idk'' (along with a completely different
 interpretation of the abbreviation ``af''), which are especially useful for
-evaluating emotionality in text. While the change in embedding library is
-expected to improve performance (both for the vocabulary reason and just due to
-its better adjacency to the dataset), we'll have to see if changing the
-tokenizer to accommodate Twitter-GloVe also makes runs against Wikipedia-GloVe
-worse.
+evaluating emotionality in text. We expected the change in embedding library is
+to improve performance both due to its adjacency to the dataset and due to the
+hit rate of tokens against each: 93.38\% of our input tokens are recognized by
+Wikipedia-GloVe versus 94.5\% by Twitter-Glove, with 5.23\% of the tokens
+occurring in neither table.
 
 During training, we minimize the loss computed by PyTorch's
 \texttt{nn.BCEWithLogitsLoss}, which is analogous to (cross-entropy) \(\circ\)
