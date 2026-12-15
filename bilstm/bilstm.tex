@@ -318,14 +318,16 @@ our mean test Jaccard by at least one paired standard error above our default,
 though none of them do better than ~2 standard errors. Learning rate is the only
 hyperparameter that shows a falloff at both sides of our testing ranges, so it
 is only for this hyperparameter that we established a reasonable range of values
--- somewhere above \(1 \times 10^{-3}\) and below \(1 \times 10^{-2}\). For
-batch size, it appears that we get better results with smaller batches, with a
-tradeoff of time in the form of more loops per epoch. Those runs took about 50\%
-longer than the average across the rest of the configurations, though they did
-not appear to need any fewer (or more) epochs than the others to converge.
-%% For dropout, the pattern suggests that we should try get higher values, but
-%% it's a little confusing that we got better (but by a smaller margin)
-%% performance for lower values as well.
+-- somewhere above \(1 \times 10^{-3}\) and below \(1 \times 10^{-2}\). The
+behavior on dropout proportion is somewhat similar, though we don't go far
+enough to pick a value that is actually deletrious. The benefit to test Jaccard
+peaks at 0.4, holds at 0.5, and falls off by 0.6.
+
+For batch size, it appears that we get better results with smaller batches, with
+a tradeoff of time in the form of more loops per epoch. Those runs took about
+50\% longer than the average across the rest of the configurations, though they
+did not appear to need any fewer (or more) epochs than the others to converge.
+
 For hidden layer size we appear to be in the right range, but the improvement
 from the nearby test values is well within a single standard error.
 
