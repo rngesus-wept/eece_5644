@@ -15,7 +15,7 @@ preprint on ELMo (Embeddings from Language Models) representations of words,
 which come from a two-level BiLSTM model. The meta-analysis SemEval-2018 Task 1
 paper (published in June of that year) counts at least 6 teams out of 33 using
 them for the E-c task, tied with logistic regression, random forest, and
-SVM.\footnote{From what the paper reports, none of the teams used ELMo. Either
+SVM.\footnote{\ From what the paper reports, none of the teams used ELMo. Either
 it got buried in the individual teams' submissions, or the technique was simply
 too new to be included. We also won't use it due to time constraints, but it
 would have been an interesting direction to take this project.}
@@ -86,7 +86,7 @@ BiLSTM layer and the linear head (Figure~\ref{fig:bilstm-diagram}). Inputs will
 be encoded using GloVe embeddings, which are described
 by~\citet{pennington2014glove}. We began with a version trained on Wikipedia and
 Gigaword 5 in 2014, then switched to a version trained on Twitter in
-2014~\citep{pennington2014glove6b,pennington2014glovetwitter}.\footnote{We are
+2014~\citep{pennington2014glove6b,pennington2014glovetwitter}.\footnote{\ We are
 aware of updated GloVe vectors from 2025 and might have been interested in
 trying those out despite the potential leakage from using embeddings trained
 after our inputs. Alas, the host at \texttt{nlp.stanford.edu} has been down for
@@ -170,9 +170,9 @@ The general format of our experimentation runs was to pick a configuration and
 then run it against eight pre-selected RNG seeds, using the same set of seeds
 for each configuration. All runs share the same train/validation/test splits,
 loss function, threshold sweep, and early-exit protocol described above. We
-describe each phase in the order it was run, modifications we made to the
-scripting that happened along the way. Overall, the intent was to examine
-changes due to the following hyperparameters:
+describe each phase in the order it was run, noting the modifications we made
+to the scripting along the way; in all, the study comprises 336 runs. Overall,
+the intent was to examine changes due to the following hyperparameters:
 \vspace*{-6pt}
 \begin{itemize}
 \item batch size (default: 64; also tried 32 and 96),
@@ -191,36 +191,54 @@ In addition, having done independent runs on batch size, learning rate, dropout,
 and LSTM output width, we tried some runs combining the values that got the best
 result in each hyperparameter to see what their joint performance would be. This
 last batch of runs used eight seeds that weren't used for any of the earlier
-batches.
+batches, so that the combination was judged on seeds that played no role in
+choosing it.
 
 Specifically, the runs proceeded in this order:
 \vspace*{-6pt}
 \begin{enumerate}
 \item Using Wikipedia-GloVe, the first version of our tokenizer, class-based
-  loss reweighting, and fixed hidden-width 64 (due to a scripting bug):
+  loss reweighting, and an epoch cap of 40: the default configuration, at hidden
+  width 128 (\(1 \times 8\) runs).
+\item Still on Wikipedia-GloVe, the first tokenizer, and reweighting, a
+  one-factor-at-a-time sweep around those defaults, run with the epoch
+  cap\footnote{\ Six runs required this, all with learning rate
+    \(1 \times 10^{-4}\) or \(3 \times 10^{-4}\), with the longest run requiring
+    56 epochs (i.e. peaking at epoch 41).} raised to 100:
   \begin{itemize}
-  \item default values (\(1 \times 8\) runs);
-  \item each other batch size value, holding the others at default (\(2 \times 8\) runs);
-  \item each other learning rate value, holding the others at default (\(4 \times 8\) runs);
-  \item each other dropout ratio, holding the others at default (\(4 \times 8\) runs).
+  \item a first pass in which a scripting bug held hidden width at 64 in every
+    run that wasn't varying hidden width itself: each other batch size value
+    (\(2 \times 8\) runs), each other learning rate value (\(4 \times 8\) runs),
+    and each other dropout ratio (\(4 \times 8\) runs), all at width 64;
+  \item the hidden-width factor itself, which the bug did not reach, at widths
+    64, 96, and 160 (\(3 \times 8\) runs);
+  \item a second pass redoing those ten width-64 run configurations at the
+    intended width 128 (\(10 \times 8\) runs);
+  \item the default configuration with two BiLSTM layers instead of one
+    (\(1 \times 8\) runs). The two-layer script retains the first version of
+    the tokenizer, so its one-layer comparators are not tokenizer-matched.
   \end{itemize}
-\item One run with all default values using version of the model with two BiLSTM layers.
-\item Using Wikipedia-GloVe, the first version of our tokenizer, class-based
-  loss reweighting, and with hidden-width now correctly articulated with a
-  default of 128:
+\item Using Twitter-GloVe, the second version of our tokenizer, class-based
+  loss reweighting, and the raised epoch cap:
   \begin{itemize}
-  \item default values (\(1 \times 8\) runs);
-  \item each other batch size value, holding the others at default (\(2 \times 8\) runs);
-  \item each other learning rate value, holding the others at default (\(4 \times 8\) runs);
-  \item each other dropout ratio, holding the others at default (\(4 \times 8\) runs); and
-  \item each other hidden width value, holding the others at default (\(3 \times 8\) runs).
+  \item the default configuration (\(1 \times 8\) runs);
+  \item five one-factor deviations: learning rate \(3 \times 10^{-3}\), batch
+    size 32, dropout 0.2, dropout 0.4, and hidden width 96 (\(5 \times 8\)
+    runs);
+    \begin{itemize}
+    \item These were the single-parameter adjustments that showed performance
+      better than the defaults.
+    \end{itemize}
+  \item the default configuration with two BiLSTM layers (\(1 \times 8\)
+    runs), still on the first version of the tokenizer;
+  \item the default configuration without class-based reweighting
+    (\(1 \times 8\) runs);
+  \item the Wikipedia-GloVe defaults re-run under the second version of the
+    tokenizer (\(1 \times 8\) runs), so that the embedding-library comparison
+    holds the tokenizer fixed.
   \end{itemize}
-\item Using the second version of our tokenizer, class-based loss reweighting,
-  and an adjustment of the epoch cap from 40 to 100 after observing that the
-  runs with the lowest learning-rates had not converged by epoch 40:
-  \begin{itemize}
-  \item all runs described in item 3, against Twitter-GloVE (\(14 \times 8\) runs);
-  \item all runs described in item 3, against Wikipedia-Glove (this differs from
-    the original set because we have changed the tokenizer) (\(14 \times 8\) runs).
-  \end{itemize}
+\item The fresh-seed replication: each combination of \{default configuration, a
+  three-factor combination determined from the above\} \(\times\) \{with,
+  without\} class-based reweighting \(\times\) \{Wikipedia-GloVe,
+  Twitter-GloVe\} (\(8 \times 8\) runs).
 \end{enumerate}
