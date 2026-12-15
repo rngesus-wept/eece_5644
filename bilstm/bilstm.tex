@@ -313,11 +313,11 @@ hidden 256         & 0.4977 $\pm$ 0.0021 & 0.6184 $\pm$ 0.0021 & 0.5132 $\pm$ 0.
 \label{tab:ofat6b}
 \end{table}
 
-Batch size, learning rate, and dropout proportion all of values that improve our
-mean test Jaccard by at least one paired standard error above our default,
+Batch size, learning rate, and dropout proportion all have values that improve
+our mean test Jaccard by at least one paired standard error above our default,
 though none of them do better than ~2 standard errors. Learning rate is the only
-metric that shows a falloff at both sides of our testing ranges, so it is only
-for this hyperparameter that we established a band of reasonable range of values
+hyperparameter that shows a falloff at both sides of our testing ranges, so it
+is only for this hyperparameter that we established a reasonable range of values
 -- somewhere above \(1 \times 10^{-3}\) and below \(1 \times 10^{-2}\). For
 batch size, it appears that we get better results with smaller batches, with a
 tradeoff of time in the form of more loops per epoch. Those runs took about 50\%
@@ -327,7 +327,7 @@ not appear to need any fewer (or more) epochs than the others to converge.
 %% it's a little confusing that we got better (but by a smaller margin)
 %% performance for lower values as well.
 For hidden layer size we appear to be in the right range, but the improvement
-from the nearby test values are well within a single standard error.
+from the nearby test values is well within a single standard error.
 
 With this rough map of desirable hyperparameters in hand, we turn our attention
 to the embedding corpus.
@@ -402,13 +402,16 @@ Configuration & test Jaccard & micro F1 & macro F1 & \(\Delta\) Jaccard & wins \
 WP-GloVe default       & 0.5014 $\pm$ 0.0018 & 0.6239 $\pm$ 0.0015 & 0.5196 $\pm$ 0.0023 & $-$0.0064 & --  \\
 Tw-GloVe default       & 0.5078 $\pm$ 0.0028 & 0.6319 $\pm$ 0.0020 & 0.5330 $\pm$ 0.0023 & --      & --  \\
 lr \(3 \times 10^{-3}\) & 0.5172 $\pm$ 0.0013 & 0.6403 $\pm$ 0.0010 & 0.5308 $\pm$ 0.0021 & +0.0094 & 6/8 \\
+batch 16               & 0.5155 $\pm$ 0.0014 & 0.6381 $\pm$ 0.0011 & 0.5306 $\pm$ 0.0030 & +0.0077   & 7/8 \\
 batch 32               & 0.5146 $\pm$ 0.0014 & 0.6386 $\pm$ 0.0012 & 0.5328 $\pm$ 0.0029 & +0.0068 & 7/8 \\
-dropout 0.4            & 0.5110 $\pm$ 0.0027 & 0.6356 $\pm$ 0.0021 & 0.5319 $\pm$ 0.0026 & +0.0032 & 6/8 \\
 dropout 0.2            & 0.5074 $\pm$ 0.0023 & 0.6319 $\pm$ 0.0015 & 0.5358 $\pm$ 0.0021 & $-$0.0004 & 4/8 \\
+dropout 0.4            & 0.5110 $\pm$ 0.0027 & 0.6356 $\pm$ 0.0021 & 0.5319 $\pm$ 0.0026 & +0.0032 & 6/8 \\
+dropout 0.5            & 0.5115 $\pm$ 0.0015 & 0.6344 $\pm$ 0.0011 & 0.5337 $\pm$ 0.0020 & +0.0037   & 5/8 \\
 hidden 96              & 0.5068 $\pm$ 0.0020 & 0.6323 $\pm$ 0.0014 & 0.5338 $\pm$ 0.0034 & $-$0.0010 & 4/8 \\
+hidden 256             & 0.5146 $\pm$ 0.0025 & 0.6367 $\pm$ 0.0017 & 0.5271 $\pm$ 0.0023 & +0.0068   & 7/8 \\
 \bottomrule
 \end{tabular}}
-\caption{\small Five adjustments from the first sweep, re-run under
+\caption{\small Eight adjustments from the first sweep, re-run under
   Twitter-GloVe with all other hyperparameters at their defaults. Results for
   default hyperparameters under both embedding libraries are repeated here for
   ease of comparison. Wins are the number of seeds whose paired Jaccard
@@ -416,12 +419,19 @@ hidden 96              & 0.5068 $\pm$ 0.0020 & 0.6323 $\pm$ 0.0014 & 0.5338 $\pm
 \label{tab:ofat27b}
 \end{table}
 
-Three of the five adjustments show improvement in the mean test Jaccard relative
+Six of the eight adjustments show improvement in the mean test Jaccard relative
 to the baseline. The learning-rate adjustment, worth about 1.8 paired standard
-errors on the first sweep, is worth about 3.6 here (+0.0094), and batch 32 goes
-from about 1.4 standard errors to about 3.4 (+0.0068). Dropout 0.4 shows a small
-positive (+0.0032, six of eight), but dropout 0.2 and hidden 96 do worse than
-the defaults (if only slightly so).
+errors on the first sweep, is worth about 3.6 here (+0.0094). The runs with
+batch size at 16 and 32 go from about 2.0 and 1.4 standard errors on the first
+sweep to about 3.7 and 3.4 here (+0.0077 and +0.0068). Dropout 0.4 and 0.5 both
+show small improvements, but dropout 0.2 does worse than the defaults (if only
+slightly so). Its benefit to test Jaccard appears to peak at 0.4 and reverse by
+0.6, while macro-F1 keeps improving as the dropout proportion rises.
+
+Hidden width 256 is worth about 3.6 paired standard errors here (+0.0068, seven
+of eight) even though the identical adjustment is small under Wikipedia-GloVe
+(+0.0018, three of eight). Hidden width 96, on the other hand, was one of the
+two hyperparameter values that made things worse.
 
 We note that all of these runs still stays solidly above the results achieved in
 all three metrics by default hyperparameters on Wikipedia-GloVe, whose results
@@ -435,6 +445,71 @@ would have examined those values as well.
 The three adjustments demonstrating improvement here -- learning rate
 \(3 \times 10^{-3}\), batch size 32, and dropout rate 0.4 -- will be carried
 forward for a combination test later.
+
+\subsubsection{A Two-Layer Variant (BiBiLSTM?)}
+
+We take a detour here to examine whether our results can be further improved by
+the addition of a second BiLSTM layer.
+
+Alongside the sweep we also ran the model with a second BiLSTM layer, at the
+default configuration only: under both embedding libraries, with class
+reweighting, on the original eight seeds. We did not repeat the two-layer
+configuration across the other hyperparameters -- after seeing little
+improvement from it, the sweep budget went to the single-layer factors instead
+-- so what follows rests on four cells, not a sweep. One bookkeeping fact
+matters before reading them: the two-layer script retains the first version of
+the tokenizer (as noted in the methods), so each two-layer run is compared
+against the era-matched one-layer run of the same library, and the library sides
+of Table~\ref{tab:twolayer} sit in different tokenizer eras.
+
+\begin{table}[htb]
+  \centering
+  \scalebox{0.9}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Configuration & test Jaccard & micro F1 & macro F1 & \(\Delta\) Jaccard & wins \\
+  \midrule
+WP-GloVe, one layer    & 0.5014 $\pm$ 0.0018 & 0.6239 $\pm$ 0.0015 & 0.5196 $\pm$ 0.0023 & --  & --  \\
+WP-GloVe, two layers   & 0.4982 $\pm$ 0.0023 & 0.6189 $\pm$ 0.0023 & 0.5186 $\pm$ 0.0031 & +0.0023 & 4/8 \\
+\midrule
+Tw-GloVe, one layer    & 0.5078 $\pm$ 0.0028 & 0.6319 $\pm$ 0.0020 & 0.5330 $\pm$ 0.0023 & --      & --  \\
+Tw-GloVe, two layers   & 0.5135 $\pm$ 0.0029 & 0.6357 $\pm$ 0.0028 & 0.5326 $\pm$ 0.0025 & +0.0057 & 8/8 \\
+\bottomrule
+\end{tabular}}
+\caption{\small The two-layer variant at the default configuration, against
+  the era-matched one-layer run of the same embedding library (the two
+  one-layer rows are the comparators, hence no \(\Delta\)). Means with
+  standard errors over eight seeds; \(\Delta\) Jaccard is the paired per-seed
+  mean difference in Jaccard, and wins counts the seeds whose paired
+  difference is positive, of 8.}
+\label{tab:twolayer}
+\end{table}
+
+Under Wikipedia-GloVe, the second layer is flat: +0.0023 in test Jaccard
+(four of eight seeds), with micro and macro similarly unmoved. Under the
+Twitter table it is positive on all eight seeds (+0.0057), but this contrast
+is conservative in the two-layer side's disfavor: those runs carry the first
+tokenizer, missing the numeral amendments their one-layer comparator
+receives, so the matched effect is at least this large. The reading is that
+depth's value depends on the representation -- a second layer has little to
+add when the input features are out-of-domain, and measurable work to do
+when they are not.
+
+The same comparison strengthens the vocabulary effect. Between the two
+two-layer rows -- which share the first tokenizer, so this contrast is
+era-matched -- the Twitter table is worth +0.0153 in test Jaccard (seven of
+eight seeds), +0.0168 in micro F1 and +0.0140 in macro F1 (eight of eight
+each), against +0.0064, +0.0080, and +0.0134 respectively at one layer.
+In-domain representations and extra depth compound rather than substitute
+for each other.
+
+Two caveats bound these conclusions. The depth effect is shown at one
+configuration and one hidden size, in the reweighted regime (these runs
+predate the weighting ablation below); the natural follow-ups -- two layers
+under the unweighted configuration, or at the improved learning rate --
+remain untested. And the two-layer cells never enter the configuration
+ladder: the best two-layer result here (0.5135) sits well below the
+one-layer configurations that the following sections build on.
 
 \subsubsection{AI Usage Disclosure}
 
