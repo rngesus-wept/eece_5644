@@ -10,8 +10,8 @@ Given a tweet, the model predicts a set of applicable emotions. More than one em
 
 | File | Purpose |
 |---|---|
-| [`prepare_data.py`](prepare_data.py) | Downloads or accepts the official SemEval archive, reads the requested language's E-c splits, verifies the source files with SHA-256 checksums, checks the English split sizes, and saves a Hugging Face `DatasetDict` to disk. English is the default language. |
-| [`semeval_data.py`](semeval_data.py) | Provides the canonical emotion order, a loader for the saved train/validation/test data, conversion between emotion names and multi-hot labels, and shared evaluation metrics: sample-averaged Jaccard, Micro F1, and Macro F1. `SEMEVAL_DATA_DIR` can override the default data directory. |
+| [`prepare_data.py`](../prepare_data.py) | Downloads or accepts the official SemEval archive, reads the requested language's E-c splits, verifies the source files with SHA-256 checksums, checks the English split sizes, and saves a Hugging Face `DatasetDict` to disk. English is the default language. |
+| [`semeval_data.py`](../semeval_data.py) | Provides the canonical emotion order, a loader for the saved train/validation/test data, conversion between emotion names and multi-hot labels, and shared evaluation metrics: sample-averaged Jaccard, Micro F1, and Macro F1. `SEMEVAL_DATA_DIR` can override the default data directory. |
 | [`roberta-base.ipynb`](roberta-base.ipynb) | End-to-end RoBERTa experiment: loads the data, tokenizes tweets, trains the baseline, calibrates its validation threshold, runs Optuna hyperparameter search, retrains the best configuration, evaluates on the test split, and creates aggregate and per-emotion comparison tables and graphs. |
 
 ## Methodology
@@ -57,6 +57,16 @@ The raw SemEval data is not tracked in this repository. The dataset terms prohib
 ## Results
 
 The following results are from the completed Kaggle notebook run. Baseline and tuned-model thresholds were chosen separately on validation data: **0.40** for the baseline and **0.35** for the tuned model. The table reports the resulting validation and test metrics.
+
+PDF exports of the notebook's comparison tables and graphs are in [`results/`](results/):
+
+| File | Contents |
+|---|---|
+| [`table1_overall_metrics.pdf`](results/table1_overall_metrics.pdf) | Overall Jaccard, Micro F1, and Macro F1 for baseline and tuned models on validation and test data |
+| [`table2_per_emotion_test_f1.pdf`](results/table2_per_emotion_test_f1.pdf) | Per-emotion test F1, support, and change from baseline to tuned |
+| [`graph1_overall_metrics.pdf`](results/graph1_overall_metrics.pdf) | Bar charts of overall validation and test metrics |
+| [`graph2_test_f1_by_emotion.pdf`](results/graph2_test_f1_by_emotion.pdf) | Baseline and tuned test F1 for each emotion |
+| [`graph3_test_f1_change_by_emotion.pdf`](results/graph3_test_f1_change_by_emotion.pdf) | Change in test F1 for each emotion (tuned minus baseline) |
 
 | Metric | Baseline validation | Tuned validation | Baseline test | Tuned test | Test change |
 |---|---:|---:|---:|---:|---:|
@@ -111,7 +121,7 @@ To use an archive already downloaded:
 python prepare_data.py --zip /path/to/SemEval2018-Task1-all-data.zip
 ```
 
-Then open and run [`roberta-base.ipynb`](roberta-base.ipynb) in an environment with Python, PyTorch, Hugging Face Transformers and Datasets, NumPy, pandas, scikit-learn, and Matplotlib installed. The notebook was run on Kaggle; paths and available accelerators may need adjustment in another environment. For additional dataset and project setup details, see [`DATA_GUIDE.md`](DATA_GUIDE.md).
+Then open and run [`roberta-base.ipynb`](roberta-base.ipynb) in an environment with Python, PyTorch, Hugging Face Transformers and Datasets, NumPy, pandas, scikit-learn, and Matplotlib installed. The notebook was run on Kaggle; paths and available accelerators may need adjustment in another environment. For additional dataset and project setup details, see [`DATA_GUIDE.md`](../DATA_GUIDE.md).
 
 ## References
 
