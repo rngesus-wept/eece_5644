@@ -1,8 +1,8 @@
 %% svm_baseline.tex — SVM on word unigrams (official baseline).
-%% Include from main.tex (repo root) with \input{margaret_svm_baseline/svm_baseline}.
-%% LaTeX resolves paths from main.tex's folder, hence the margaret_svm_baseline/ prefix
+%% Include from main.tex (repo root) with \input{svm_baseline/svm_baseline}.
+%% LaTeX resolves paths from main.tex's folder, hence the svm_baseline/ prefix
 %% on the figures. Figures are copied from out/plots/ (made by plot_svm.py) into
-%% margaret_svm_baseline/figures/svm/.
+%% svm_baseline/figures/svm/.
 
 \section{SVM on Word Unigrams}
 \label{sec:svm}
@@ -51,7 +51,7 @@ in the following experiments.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.75\linewidth]{margaret_svm_baseline/figures/svm/svm_c_sweep.pdf}
+  \includegraphics[width=0.75\linewidth]{svm_baseline/figures/svm/svm_c_sweep.pdf}
   \caption{Validation Jaccard, micro-F1 and macro-F1 of the unigram SVM across
     $C$. The dashed line marks the selected $C$.}
   \label{fig:svm-c-sweep}
@@ -70,7 +70,7 @@ SVM, supporting our decision in choosing the simpler and faster linear model.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.75\linewidth]{margaret_svm_baseline/figures/svm/svm_rbf_heatmap.pdf}
+  \includegraphics[width=0.75\linewidth]{svm_baseline/figures/svm/svm_rbf_heatmap.pdf}
   \caption{Validation Jaccard of the RBF-kernel SVM across $C$ and $\gamma$. The
     color scale tops out at the linear SVM's validation Jaccard (0.443).}
   \label{fig:svm-rbf}
@@ -96,7 +96,7 @@ emotion, there is motivation to tune a separate threshold for each emotion.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.75\linewidth]{margaret_svm_baseline/figures/svm/svm_per_emotion.pdf}
+  \includegraphics[width=0.75\linewidth]{svm_baseline/figures/svm/svm_per_emotion.pdf}
   \caption{Per-emotion test F1 of the baseline SVM (default threshold 0).
     Emotions are sorted by their share of training tweets, shown in brackets;
     the dashed line marks macro-F1.}
@@ -132,7 +132,7 @@ untuned baseline's 0.482.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.75\linewidth]{margaret_svm_baseline/figures/svm/svm_threshold_metrics.pdf}
+  \includegraphics[width=0.75\linewidth]{svm_baseline/figures/svm/svm_threshold_metrics.pdf}
   \caption{Test Jaccard, micro-F1 and macro-F1 for the three threshold
     variants.}
   \label{fig:svm-thr-metrics}
@@ -140,14 +140,14 @@ untuned baseline's 0.482.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.75\linewidth]{margaret_svm_baseline/figures/svm/svm_threshold_per_emotion.pdf}
+  \includegraphics[width=0.75\linewidth]{svm_baseline/figures/svm/svm_threshold_per_emotion.pdf}
   \caption{Per-emotion test F1 for the three threshold variants.}
   \label{fig:svm-thr-per-emotion}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.75\linewidth]{margaret_svm_baseline/figures/svm/svm_threshold_pred_rate.pdf}
+  \includegraphics[width=0.75\linewidth]{svm_baseline/figures/svm/svm_threshold_pred_rate.pdf}
   \caption{Ratio of predicted to true counts per emotion on the test set for the
     three threshold variants. The dashed line marks a ratio of 1.}
   \label{fig:svm-thr-pred-rate}

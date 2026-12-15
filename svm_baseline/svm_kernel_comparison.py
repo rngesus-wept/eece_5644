@@ -8,8 +8,8 @@ Trains on the training set and scores on the VALIDATION set only. The test
 split is never used or scored, so this does not count as tuning on test
 (DATA_GUIDE.md rule 3).
 
-    python margaret_svm_baseline/svm_unigram.py             # first: picks the linear SVM's C
-    python margaret_svm_baseline/svm_kernel_comparison.py   # ~5-10 minutes on a laptop
+    python svm_baseline/svm_unigram.py             # first: picks the linear SVM's C
+    python svm_baseline/svm_kernel_comparison.py   # ~5-10 minutes on a laptop
 """
 import argparse
 import json
@@ -55,7 +55,7 @@ def main():
 
     # Compare against the linear SVM exactly as svm_unigram.py chose it.
     if not os.path.exists(args.metrics):
-        raise SystemExit(f"{args.metrics} not found. Run `python margaret_svm_baseline/svm_unigram.py` first.")
+        raise SystemExit(f"{args.metrics} not found. Run `python svm_baseline/svm_unigram.py` first.")
     with open(args.metrics) as f:
         linear_c = json.load(f)["C"]
 

@@ -2,11 +2,11 @@
 
 Run from the repo root (paths below are relative to it):
 
-    python margaret_svm_baseline/svm_unigram.py            # writes out/svm_unigram/metrics.json
-    python margaret_svm_baseline/svm_kernel_comparison.py  # writes out/svm_kernel_comparison/...
-    python margaret_svm_baseline/plot_svm.py               # writes PNGs + PDFs to out/plots/
+    python svm_baseline/svm_unigram.py            # writes out/svm_unigram/metrics.json
+    python svm_baseline/svm_kernel_comparison.py  # writes out/svm_kernel_comparison/...
+    python svm_baseline/plot_svm.py               # writes PNGs + PDFs to out/plots/
 
-The paper's PDFs are copies in margaret_svm_baseline/figures/svm/; recopy after replotting.
+The paper's PDFs are copies in svm_baseline/figures/svm/; recopy after replotting.
 
 1. svm_c_sweep        validation curve: score vs C, chosen C marked
 2. svm_per_emotion    test F1 per emotion, sorted by how common it is in train
@@ -265,7 +265,7 @@ def main():
     with open(args.metrics) as f:
         m = json.load(f)
     if "c_sweep_validation" not in m:
-        raise SystemExit(f"{args.metrics} is from an older run; rerun `python margaret_svm_baseline/svm_unigram.py`.")
+        raise SystemExit(f"{args.metrics} is from an older run; rerun `python svm_baseline/svm_unigram.py`.")
 
     print("Writing figures:")
     plot_c_sweep(m, args.out)
@@ -274,7 +274,7 @@ def main():
         with open(args.kernels) as f:
             plot_rbf_heatmap(json.load(f), args.out)
     else:
-        print(f"  (skipped RBF heatmap: run `python margaret_svm_baseline/svm_kernel_comparison.py` first)")
+        print(f"  (skipped RBF heatmap: run `python svm_baseline/svm_kernel_comparison.py` first)")
     plot_top_words(m, args.out, args.emotions)
     if "threshold_variants" in m:
         plot_threshold_metrics(m, args.out)

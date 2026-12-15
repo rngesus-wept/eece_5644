@@ -10,7 +10,7 @@ Each part has its own folder with its code, results and section of the paper. St
 
 | Part | Folder | Author | Branch with full history |
 |---|---|---|---|
-| SVM on word unigrams | [`margaret_svm_baseline/`](margaret_svm_baseline/) | Margaret Lee | `maggie-edits` |
+| SVM on word unigrams | [`svm_baseline/`](svm_baseline/) | Margaret Lee | `maggie-edits` |
 | TF-IDF baselines | [`tfidf_multilabel/`](tfidf_multilabel/) | Avika Khemuka | `avika-tfidf-multilabel` |
 | BiLSTM | [`bilstm/`](bilstm/) | Charles Tam | `charlest` |
 | Fine-tuned RoBERTa | [`roberta_application/`](roberta_application/) | Yogesh Jethani | `Yogesh_edit_branch` |
