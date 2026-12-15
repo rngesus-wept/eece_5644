@@ -1,0 +1,348 @@
+#+TITLE: BiLSTM analysis notes
+#+OPTIONS: ^:nil
+
+Numbers backing the BiLSTM row of the paper, as the experiments land.
+Source of record for run data is out/ (final.json + stats.jsonl per run);
+this file holds the digested views we will cite or adapt for LaTeX.
+
+This document is LLM-generated; I'm mainly using it to aggregate artifacts.
+
+* Methodology
+
+** Embeddings
+
+The row started from the generic-web table: =glove.6B.300d.txt= (6B tokens,
+400k types, 300 dimensions; Wikipedia + Gigaword news, pre-2014), pulled from
+the Stanford mirror and pinned by SHA-256. Embeddings are frozen
+(=freeze=True=, =padding_idx=0=): the cache holds the entire 400k-type
+lexicon plus two zero rows reserved for =<pad>= and =<unk>=, so unseen words
+still receive their pretrained vector instead of collapsing to =<unk>= —
+the intended benefit of pretrained input. The Twitter-trained variant
+(=glove.twitter.27B.200d.txt=; 27B tokens, ~1.19M types, 200 dimensions)
+exists as an ablation because the 6B vocabulary excludes chat-register
+headwords (=lmao=, =idk=) that carry affect in this data; the two caches
+coexist and the ablation compares vocabularies under one tokenizer.
+
+** Tokenizer amendments
+
+The tokenizer evolved in stages, each driven by the embedding-miss report
+(occurrences of tokens with no headword, ranked). In order:
+
+1. whitespace split, lowercased;
+2. URLs deleted; =#@= stripped from hashtags and mentions (content words
+   kept, names left to =<unk>= honestly);
+3. curly quotes normalized to ASCII, and contractions split the way GloVe's
+   own vocabulary was built (=n't=, ='m=, ='re=, ='ll=, ='ve=, ='s=, ='d= —
+   verified headwords, so =don't= reaches =do n't=);
+4. =y'all= expanded to =you all= (both pieces are headwords);
+5. the token-extraction regex tightened so opening quotes no longer mint
+   phantom tokens (='you=);
+6. digits normalized: years to =year=, cardinals 0--20 and round numbers to
+   spelled words, ordinals 1st--10th likewise; leftover bare numerals dropped.
+   The reason is that the 27B table contains no digit-bearing headwords at
+   all, while 6B does — the map makes the tokenizer's output library-agnostic.
+
+Each change was made only while the top of the miss report showed mechanical
+artifacts (punctuation, quote orientation, contraction assembly) rather than
+substantive gaps (slang, names, emoji). Any tokenizer change invalidates
+prior runs as a group, so the plan is to freeze the function and record it
+per run; the recording does not exist yet (open thread below).
+
+** Threshold policy
+
+Jaccard depends on the decision threshold, so thresholds are tuned on
+validation only. Early versions ranked epochs with a fixed provisional
+=0.5=; the current rule sweeps a probability grid (=sigmoid= of the logits,
+0.05--0.95) over each epoch's stored validation logits and scores that epoch
+by its best sweep value, so all epochs are measured by the same procedure.
+The winning epoch's threshold ships with its checkpoint and is applied to the
+test set exactly once, never re-tuned on test. Empirically the optimum lands
+at 0.45--0.65, centered on 0.5: the class-balanced loss shifted gradient
+pressure without shifting calibration.
+
+** Hyperparameter study
+
+Tuning is one-factor-at-a-time around the scripted default point (batch 64,
+hidden 128, dropout 0.3, lr 1e-3): thirteen non-default cells, each run for
+8 seeds, with all other factors at default. The value lists live in
+=bilstm/sweep.sh=, which regenerates the run set at runtime and skips
+completed cells; results are collected by =bilstm/collect_results.py=. The
+epochs cap (100) is deliberately not a hyperparameter — it is set high
+enough that every cell ends by patience, verified per run. Two passes were
+needed: the first pass's non-hidden cells accidentally ran at hidden=64,
+making batch/dropout/lr rows confounded; those directories were renamed
+=sweep_h64_*= and read as a hidden-64 family, and the corrected pass re-ran
+the ten cells at hidden=128. The hidden factor itself was valid in the first
+pass (64/96/160 cells). The 8-seed default runs predate the digit/ordinal
+tokenizer map and should be re-run under the current tokenizer before any
+cross-tokenizer claim is finalized.
+
+* Wikipedia-GloVe sweep: seed-averaged cells
+
+Averages over 8 seeds per cell, taken from bilstm/results_wikipedia_glove.csv
+(AVERAGE rows). The design is one-factor-at-a-time around the scripted default
+point, batch 64 / hidden 128 / dropout 0.3 / lr 1e-3; the default row comes
+from the pre-existing default-named runs. Only cells within one factor of the
+default are shown: the first sweep's hidden=64 slip produced ten accidental
+two-factor cells (hidden 64 combined with another change) that are excluded
+here so every comparison stays symmetric. Epochs cap was 100 with patience 5;
+no cell hit the cap. Columns are as in the CSV; best epoch / epochs run are
+per-seed means.
+
+| cell       | b  | hidden | drop | lr     | testJ     | microF1   | macroF1   | valJ      | tau     | best ep | epochs |
+|------------|----|--------|------|--------|-----------|-----------|-----------|-----------|---------|---------|--------|
+| lr=0.003   | 64 | 128    | 0.3  | 0.003  | 0.5041375 | 0.6242125 | 0.51775   | 0.5090375 | 0.45625 | 11      | 17     |
+| drop=0.4   | 64 | 128    | 0.4  | 0.001  | 0.501975  | 0.6238625 | 0.526175  | 0.5095625 | 0.53125 | 12      | 18     |
+| b=32       | 32 | 128    | 0.3  | 0.001  | 0.5015    | 0.6216875 | 0.5178    | 0.5103625 | 0.4625  | 12.25   | 18.25  |
+| drop=0.2   | 64 | 128    | 0.2  | 0.001  | 0.5002    | 0.6216375 | 0.5204375 | 0.507175  | 0.53125 | 11.375  | 17.375 |
+| drop=0.1   | 64 | 128    | 0.1  | 0.001  | 0.4987625 | 0.6191125 | 0.5148875 | 0.5056375 | 0.5     | 13.25   | 19.25  |
+| drop=0.05  | 64 | 128    | 0.05 | 0.001  | 0.497075  | 0.6192125 | 0.5204625 | 0.5044625 | 0.5     | 11      | 17     |
+| hidden=96  | 64 | 96     | 0.3  | 0.001  | 0.4968    | 0.6195125 | 0.52775   | 0.5030625 | 0.525   | 10.375  | 16.375 |
+| hidden=160 | 64 | 160    | 0.3  | 0.001  | 0.496075  | 0.61765   | 0.5157125 | 0.5029625 | 0.50625 | 13.125  | 19.125 |
+| default    | 64 | 128    | 0.3  | 0.001  | 0.49585   | 0.619     | 0.5178625 | 0.505225  | 0.5375  | 13.5    | 19.5   |
+| b=96       | 96 | 128    | 0.3  | 0.001  | 0.4925875 | 0.616     | 0.5250375 | 0.5004375 | 0.54375 | 10.5    | 16.5   |
+| hidden=64  | 64 | 64     | 0.3  | 0.001  | 0.490925  | 0.6138    | 0.5192125 | 0.502925  | 0.5125  | 16.375  | 22.375 |
+| lr=0.01    | 64 | 128    | 0.3  | 0.01   | 0.4881125 | 0.61205   | 0.5125625 | 0.49595   | 0.4875  | 8.875   | 14.875 |
+| lr=0.0003  | 64 | 128    | 0.3  | 0.0003 | 0.4771375 | 0.603475  | 0.5162125 | 0.4916125 | 0.55625 | 20.125  | 26.125 |
+| lr=0.0001  | 64 | 128    | 0.3  | 0.0001 | 0.449375  | 0.5812625 | 0.5014625 | 0.46235   | 0.5875  | 27.875  | 33.875 |
+
+Error bars over the same 8 seeds: std and SEM of test Jaccard per cell, and
+the per-seed paired difference against the default row (families share seeds,
+so the paired difference is the tighter comparison).
+
+| cell       |  n |   meanJ |    std |    SEM | dv-default |  d-SEM |
+|------------+----+---------+--------+--------+------------+--------|
+| lr=0.003   |  8 |  0.5041 | 0.0034 | 0.0012 |    +0.0083 | 0.0046 |
+| drop=0.4   |  8 |  0.5020 | 0.0050 | 0.0018 |    +0.0061 | 0.0039 |
+| b=32       |  8 |  0.5015 | 0.0037 | 0.0013 |    +0.0056 | 0.0041 |
+| drop=0.2   |  8 |  0.5002 | 0.0044 | 0.0016 |    +0.0043 | 0.0032 |
+| drop=0.1   |  8 |  0.4988 | 0.0057 | 0.0020 |    +0.0029 | 0.0047 |
+| drop=0.05  |  8 |  0.4971 | 0.0103 | 0.0036 |    +0.0012 | 0.0038 |
+| hidden=96  |  8 |  0.4968 | 0.0078 | 0.0028 |    +0.0009 | 0.0031 |
+| hidden=160 |  8 |  0.4961 | 0.0062 | 0.0022 |    +0.0002 | 0.0052 |
+| default    |  8 |  0.4959 | 0.0106 | 0.0037 |    +0.0000 | 0.0000 |
+| b=96       |  8 |  0.4926 | 0.0087 | 0.0031 |    -0.0033 | 0.0052 |
+| hidden=64  |  8 |  0.4909 | 0.0076 | 0.0027 |    -0.0049 | 0.0047 |
+| lr=0.01    |  8 |  0.4881 | 0.0034 | 0.0012 |    -0.0077 | 0.0030 |
+| lr=0.0003  |  8 |  0.4771 | 0.0091 | 0.0032 |    -0.0187 | 0.0051 |
+| lr=0.0001  |  8 |  0.4494 | 0.0090 | 0.0032 |    -0.0465 | 0.0057 |
+
+Read so far: only the learning rate moves the needle, and only downward
+(lr <= 3e-4 costs 0.02--0.05 test Jaccard); batch, dropout and hidden size sit
+inside seed noise across their tested ranges. Every family's optimal threshold
+lands near 0.5, so the balanced loss did not shift calibration even where it
+changed gradients.
+
+* Two-layer BiLSTM
+
+Depth test: the same pipeline with =num_layers=2= (=bilstm/bilstm_2.py=,
+classifier reads the top layer's final states), 8 seeds at the default
+point, everything else identical. Aggregate over the same seeds, and the
+per-seed paired difference against the one-layer default runs:
+
+| cell        |  n |   meanJ |    std |    SEM |  mean valJ |  tau* |  best ep |
+|-------------+----+---------+--------+--------+------------+-------+----------|
+| two-layer   |  8 |  0.4982 | 0.0065 | 0.0023 |     0.5093 |  0.51 |     13.1 |
+
+| seed  |       5 |     100 |    1000 |    9999 |   31415 |   40351 |   92653 |  646464 |
+|-------+---------+---------+---------+---------+---------+---------+---------+---------|
+| one-L |  0.4969 |  0.5033 |  0.5079 |  0.4972 |  0.4969 |  0.5056 |  0.4961 |  0.5076 |
+| two-L |  0.4982 |  0.4879 |  0.5038 |  0.4892 |  0.5058 |  0.4986 |  0.4999 |  0.5020 |
+| diff  | +0.0013 | -0.0154 | -0.0041 | -0.0080 | +0.0089 | -0.0070 | +0.0038 | -0.0056 |
+
+Paired difference: mean =-0.0033=, paired SEM =0.0027= (~1.2 sigma), 3 of 8
+seeds positive. Depth is inside seed noise: two stacked layers neither help
+nor hurt at this data scale, consistent with the capacity story that 6.8k
+tweets saturate the one-layer model. The second layer also did not change
+stopping behavior (mean best epoch 13.1 vs 14 for one layer). Revised below:
+that conclusion turns out to depend on the embedding.
+
+* Depth x vocabulary
+
+Four cells, same default config and same 8 seeds, one-layer vs two-layer
+(=bilstm/bilstm_2.py=, classifier reads the top layer's final states), crossed
+with the two embedding tables. Cell provenance read from each run's
+=final.json= config (=embed_cache=), not from directory names:
+
+| cell   | n | mean testJ |   std |   valJ | tau* | ep* |
+|--------+---+------------+-------+--------+------+-----|
+| 1L/6B  | 8 |     0.5014 | 0.0052 | 0.5056 | 0.52 | 13.4 |
+| 2L/6B  | 8 |     0.4982 | 0.0065 | 0.5093 | 0.51 | 13.1 |
+| 1L/27B | 8 |     0.5078 | 0.0079 | 0.5141 | 0.54 | 11.2 |
+| 2L/27B | 8 |     0.5135 | 0.0081 | 0.5268 | 0.50 | 15.0 |
+
+Paired per-seed differences:
+
+| contrast        |    mean |    SEM | wins |
+|-----------------+---------+--------+------|
+| depth within 27B | +0.0057 | 0.0019 | 8/8 |
+| vocab within 2L  | +0.0153 | 0.0038 | 7/8 |
+| both vs 1L/6B    | +0.0120 | 0.0031 | 7/8 |
+
+Read: depth is representation-dependent. Under the 6B table, the second layer
+is flat to negative (-0.0033, 3/8 positive); under the Twitter table it wins
+on all eight seeds (+0.0057, ~3 paired SEMs) and the best epoch shifts later
+(15.0 vs 11.2), consistent with richer input features giving the extra layer
+distinct work. The headline effect remains vocabulary (+0.0153 under 2L,
+7/8), and 2L/27B is the best cell in the study (0.5135). This revises the
+two-layer section's claim from "depth does not help at this scale" to "depth
+does not help with out-of-domain features" — the saturation was in the
+representation, not the data alone. Caveat: the depth effect is shown at one
+config and one hidden size; 2L x lr=0.003 on 27B is the natural follow-up if
+it needs bulletproofing.
+
+* Class-weighting ablation
+
+Tests the standard recipe's assumption that class-balanced positive weights
+help multi-label emotion classification. Eight seeds, 27B defaults, one
+layer; the ablation trains with plain BCE (=--no-pos-weight=, =pos_weight=
+None = all-ones) and everything else identical, paired per seed against the
+weighted defaults (=out/twitter-glove_seed*=):
+
+| metric     |   weighted | unweighted |     diff |   paired SEM | wins |
+|------------+------------+------------+----------+--------------+------|
+| test Jaccard |     0.5078 |     0.5542 |   +0.0464 |       0.0036 |  8/8 |
+| micro F1     |     0.6319 |     0.6714 |   +0.0395 |       0.0027 |  8/8 |
+| macro F1     |     0.5331 |     0.5166 |   -0.0165 |       0.0046 |  1/8 |
+
+The weighting does deliver on rare classes — and charges for it everywhere
+else. Per-emotion means over the same seeds:
+
+| emotion  |   F1 (weighted) |  F1 (unweighted) | recall (w) | recall (u) |
+|----------+-----------------+------------------+------------+------------|
+| surprise |          0.2105 |           0.1003 |     0.2816 |     0.0574 |
+| trust    |          0.1701 |           0.1155 |     0.3194 |     0.0743 |
+
+What a Jaccard difference means per tweet, computed from the saved
+=test_pred.npy= matrices against the gold labels (same seed 5 pair; the
+averages reconcile with the table above):
+
+| per-tweet view (seed 5 pair)  |   weighted | unweighted |
+|-------------------------------+------------+------------|
+| exact-match label sets        |     0.160  |     0.240  |
+| tweets with Jaccard >= 0.5    |     0.580  |     0.647  |
+| tweets with Jaccard < 0.25    |     0.204  |     0.153  |
+| avg labels predicted / tweet  |     2.797  |     2.404  |
+| avg gold labels / tweet       |     2.415  |     2.415  |
+
+So +0.05 Jaccard is not "5% more correct tweets": the exact-match rate moves
+16% -> 24% (a 50% relative gain in fully correct label sets), and the
+mechanism is prediction count — the weighted model over-predicts (2.80
+labels/tweet vs 2.42 gold), every false claim inflates a tweet's union and
+deflates its score, while the unweighted model lands on gold prevalence.
+Jaccard's own average understates the tweet-level gain because partial
+credit dilutes it.
+
+Read so far: this is the largest effect measured in the study, and it
+reverses the recipe. Unweighted BCE wins test Jaccard on all eight seeds
+(+0.046, ~13 paired SEMs) and micro F1 likewise, while macro F1 drops
+(-0.017, 1/8) exactly where the weighting was aimed: surprise recall
+collapses 0.28 -> 0.06 and trust 0.32 -> 0.07 without it. The balanced loss
+trades frequent-class precision (and therefore set-level Jaccard) for
+rare-class recall, and at 18x weighting for a 5% class the trade is bad on
+the official metric. Both operating points were chosen by the same
+validation threshold sweep, so the comparison isolates the loss.
+
+Two consequences recorded as open threads: (1) the unweighted 27B cell
+(0.5542) is the new best configuration in the study — every cross-cell
+comparison above (depth x vocabulary, OFAT) was computed within the weighted
+regime and may read differently unweighted; (2) the methodology section's
+class-weighting rationale needs this counter-result stated beside it.
+
+
+
+* Hyperparameter-combo replication (fresh seeds)
+
+Tests whether the sweep-suggested combination (lr=0.003, b=32, drop=0.4,
+all together) holds up on seeds that played no role in selecting it:
+eight fresh seeds (16027, 12113, 79681, 66059, 94885, 46863, 80072, 3192),
+both embedding tables, both weighting regimes, default vs combo, cap 100:
+
+| cell           | n | mean testJ |    std |    SEM |
+|----------------+---+------------+--------+--------|
+| 6b/def/pw      | 8 |     0.4984 | 0.0072 | 0.0025 |
+| 6b/combo/pw    | 8 |     0.5043 | 0.0042 | 0.0015 |
+| 6b/def/nopw    | 8 |     0.5422 | 0.0044 | 0.0015 |
+| 6b/combo/nopw  | 8 |     0.5462 | 0.0048 | 0.0017 |
+| 27b/def/pw     | 8 |     0.5093 | 0.0056 | 0.0020 |
+| 27b/combo/pw   | 8 |     0.5170 | 0.0035 | 0.0012 |
+| 27b/def/nopw   | 8 |     0.5568 | 0.0039 | 0.0014 |
+| 27b/combo/nopw | 8 |     0.5599 | 0.0042 | 0.0015 |
+
+Paired per-seed contrasts (combo minus default, within each quadrant):
+
+| quadrant | mean diff | paired SEM | wins |
+|----------+-----------+------------+------|
+| 6b/pw    |   +0.0059 |     0.0029 | 6/8  |
+| 6b/nopw  |   +0.0040 |     0.0017 | 6/8  |
+| 27b/pw   |   +0.0078 |     0.0026 | 7/8  |
+| 27b/nopw |   +0.0031 |     0.0024 | 5/8  |
+
+Read so far: the combo's advantage replicates on fresh seeds in all four
+quadrants — every paired mean is positive, wins 5-7 of 8 — but at roughly
+half the size the weighted-regime cells hinted at, and its strength order
+reverses by weighting: largest under the balanced loss (27b/pw +0.0078),
+smallest without it (27b/nopw +0.0031). The honest reading is a small,
+consistent improvement (~+0.003 to +0.008) that is regime- and
+representation-robust in direction but not large enough to overturn the
+dominant effects (weighting choice ~0.046, vocabulary ~0.006-0.015). The
+unweighted 27b cells also re-confirm the class-weighting ablation's headline
+on fresh seeds: 27b/def/nopw = 0.5568 here vs 0.5542 on the original seeds.
+
+
+
+* Twitter-GloVe ablation
+
+Same tokenizer on both sides (the defaults were re-run under the current
+tokenizer after the digit/ordinal map, cap 100, Dec 10), so this comparison
+isolates the embedding library: =glove.6B.300d= (web/news, 400k types)
+against =glove.twitter.27B.200d= (Twitter, ~1.19M types). Note the tables
+differ in corpus *and* dimension; the ablation's claim is about the
+representation as a unit, not width alone.
+
+| seed   |  6B testJ | 27B testJ |    diff |  6B valJ | 27B valJ |
+|--------+-----------+-----------+---------+----------+----------|
+| 5      |    0.4969 |    0.4938 | -0.0031 |   0.5050 |   0.5053 |
+| 100    |    0.5033 |    0.5064 | +0.0031 |   0.5158 |   0.5151 |
+| 1000   |    0.5079 |    0.5134 | +0.0055 |   0.5017 |   0.5102 |
+| 9999   |    0.4972 |    0.5160 | +0.0188 |   0.5029 |   0.5232 |
+| 31415  |    0.4969 |    0.5073 | +0.0104 |   0.5017 |   0.5106 |
+| 40351  |    0.5056 |    0.5175 | +0.0119 |   0.5049 |   0.5232 |
+| 92653  |    0.4961 |    0.5065 | +0.0104 |   0.5100 |   0.5125 |
+| 646464 |    0.5076 |    0.5015 | -0.0061 |   0.5029 |   0.5130 |
+
+Paired per-seed difference (27B minus 6B): mean =+0.0064=, paired SEM
+=0.0029= (~2.3 sigma), 6 of 8 seeds positive. Family means: 6B =0.5014=
+(std 0.0052), 27B =0.5078= (std 0.0079). Validation Jaccard moves the same
+direction in most pairs, so selection agrees with the test-side effect.
+
+(Two data-hygiene corrections, recorded because they changed published
+numbers once: the defaults family must be matched by its =seed*= directory
+prefix only — an earlier pass mixed =bilstm2_*= rows into it, and five cells
+of a first draft of this table carried two-layer numbers; the values above
+come from the re-run defaults only.)
+
+OFAT under the in-domain table (each cell vs the twitter-GloVe default
+runs, per seed paired):
+
+| tag       | n |  meanJ |    std | d-tgdef |  d-SEM | d-6Bdef | d-SEM2 |
+|-----------+---+--------+--------+---------+--------+---------+--------|
+| lr=0.003  | 8 | 0.5171 | 0.0036 | +0.0094 | 0.0026 | +0.0157 | 0.0017 |
+| b=32      | 8 | 0.5146 | 0.0041 | +0.0068 | 0.0020 | +0.0132 | 0.0020 |
+| drop=0.4  | 8 | 0.5110 | 0.0075 | +0.0032 | 0.0028 | +0.0096 | 0.0034 |
+| default   | 8 | 0.5078 | 0.0079 | +0.0000 | 0.0000 | +0.0064 | 0.0029 |
+| drop=0.2  | 8 | 0.5074 | 0.0065 | -0.0004 | 0.0023 | +0.0060 | 0.0021 |
+| hidden=96 | 8 | 0.5069 | 0.0057 | -0.0009 | 0.0042 | +0.0054 | 0.0030 |
+
+Read so far: the in-domain table is a positive effect at ~2.3 paired sigma
+(+0.0064 test Jaccard) where the 6B sweep's effects were <=1.8 sigma; and
+under it, one hyperparameter effect strengthens into significance — lr=0.003
+(+0.0094, ~3.6 paired sigma) — while batch=32 also gains (+0.0068, ~3.4
+sigma), and dropout/hidden remain flat. The 6B-side differences for the same
+cells are positive but weaker, so the vocabulary seems to sharpen the
+batch-size effect rather than invent one.
+
+* Open threads
+
+- tokenizer changes (digit/ordinal map) are not yet recorded per run; add a
+  tokenizer tag or hash to final.json before any further embedding runs.

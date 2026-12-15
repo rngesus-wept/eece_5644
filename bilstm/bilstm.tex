@@ -1,0 +1,595 @@
+\section{Bidirectional Long Short-Term Memory}
+
+For our first neural network-based approach we use a single-layer bidirectional
+long short-term memory (BiLSTM) classifier (Figure~\ref{fig:bilstm-diagram}). An
+LSTM reads a sequence one element at a time through a recurrent state; the
+bidirectional form runs two of them in opposite directions. Our task labels the
+input tweet as a whole rather than needing to extract state at any single
+position, so we keep only the final state from each cell, concatenated, as a
+fixed-size digest of the sequence.
+
+LSTM was introduced in 1997, and BiLSTM in
+2005~\citep{hochreiter1997lstm,graves2005bilstm}. Both were somewhat popular at
+the time of SemEval 2018. In February, \citet{peters2018elmo} published a
+preprint on ELMo (Embeddings from Language Models) representations of words,
+which come from a two-level BiLSTM model. The meta-analysis SemEval-2018 Task 1
+paper (published in June of that year) counts at least 6 teams out of 33 using
+them for the E-c task, tied with logistic regression, random forest, and
+SVM.\footnote{\ From what the paper reports, none of the teams used ELMo. Either
+it got buried in the individual teams' submissions, or the technique was simply
+too new to be included. We also won't use it due to time constraints, but it
+would have been an interesting direction to take this project.}
+
+\begin{figure}[htb]
+  \centering
+  \scalebox{0.9}{%
+  \begin{tikzpicture}[
+      >=Stealth,
+      block/.style={draw, rounded corners, minimum width=2.0cm, minimum height=1.0cm, align=center},
+      cell/.style={draw, minimum width=2.4cm, minimum height=0.8cm, inner sep=3pt, font=\footnotesize}
+    ]
+
+    % Input text and tokens
+    \node (text) at (0, 0) {Text $T$};
+    \node (tok) at (0, -1.5) {$t_1, \ldots, t_L$};
+    \draw[->] (text) -- node[right, font=\small] {tokenize} (tok);
+
+    % Frozen pretrained embedding lookup
+    \node[block] (emb) at (0, -3.2) {GloVe\\embedding};
+    \draw[->] (tok) -- (emb);
+
+    % Two independent LSTMs, each with a recurrent loop
+    \node[block] (fwd) at (-1.9, -5.4) {LSTM\\(forward)};
+    \node[block] (bwd) at ( 1.9, -5.4) {LSTM\\(backward)};
+
+    \draw[->] (emb.south) -- node[above left, font=\small] {$e_1, \ldots, e_L$} (fwd.north);
+    \draw[->] (emb.south) -- node[above right, font=\small] {$e_L, \ldots, e_1$} (bwd.north);
+
+    \draw[->] ([yshift=0.3cm]fwd.west) to[out=150, in=210, looseness=4.5]
+      node[left, font=\small] {$\overrightarrow{h}_t,\, \overrightarrow{c}_t$} ([yshift=-0.3cm]fwd.west);
+    \draw[->] ([yshift=-0.3cm]bwd.east) to[out=-30, in=30, looseness=4.5]
+      node[right, font=\small] {$\overleftarrow{h}_t,\, \overleftarrow{c}_t$} ([yshift=0.3cm]bwd.east);
+
+    % Only the final output of each cell moves on: v_L (forward) and v'_1 (backward)
+    \node[block, minimum width=2.4cm] (cat) at (0, -7.7) {Concatenate};
+    \draw[->] (fwd.south) -- node[below left, font=\small] {$v_L$} (cat.north west);
+    \draw[->] (bwd.south) -- node[below right, font=\small] {$v'_1$} (cat.north east);
+
+    % Classification head
+    \node[block] (drop) at (0, -9.5) {Dropout};
+    \node[block] (lin) at (0, -11.1) {Linear};
+    \draw[->] (cat) -- (drop);
+    \draw[->] (drop) -- (lin);
+
+    % One logit per emotion (first, second, and last shown)
+    \node[cell] (e1) at (-4.5, -13.3) {logit(anger)};
+    \node[cell] (e2) at (-1.5, -13.3) {logit(anticipation)};
+    \node (edots) at (1.5, -13.3) {$\cdots$};
+    \node[cell] (e11) at (4.5, -13.3) {logit(trust)};
+    \draw[->] (lin.south) -- (e1.north);
+    \draw[->] (lin.south) -- (e2.north);
+    \draw[->, dotted] (lin.south) -- (edots.north);
+    \draw[->] (lin.south) -- (e11.north);
+
+  \end{tikzpicture}}
+  \caption{The BiLSTM classifier. The input text $T$ is split into tokens $t_1,
+    \ldots, t_L$, each mapped to a pretrained GloVe vector $e_i$. One LSTM reads
+    $e_1, \ldots, e_L$ and the other reads $e_L, \ldots, e_1$, each feeding its
+    hidden and cell states back into itself. Only the final output of each LSTM
+    ($v_L$ and $v'_1$) is kept; the two are concatenated and passed through
+    dropout and a linear layer, which produces one logit per emotion.}
+  \label{fig:bilstm-diagram}
+\end{figure}
+
+For our work we will use a one-layer BiLSTM model with a dropout between the
+BiLSTM layer and the linear head (Figure~\ref{fig:bilstm-diagram}). Unlike
+several SemEval-2018 systems, including the task's
+winner~\citep{meisheri2018tcs}, which pool the LSTM's per-position states with
+learned attention, we read out only the final states.
+
+Inputs will be encoded using GloVe embeddings, which are described
+by~\citet{pennington2014glove}. We began with a version trained on Wikipedia and
+Gigaword 5 in 2014, then switched to a version trained on Twitter in
+2014~\citep{pennington2014glove6b,pennington2014glovetwitter}.\footnote{\ We are
+  aware of updated GloVe vectors from 2025 and might have been interested in
+  trying those out despite the potential leakage from using embeddings trained
+  after our inputs. Alas, the host at \texttt{nlp.stanford.edu} has been down
+  for at least the past year.} We don't adjust the embeddings in any way for
+this exercise.
+
+Our baseline tokenizer, based on misses against the Wikipedia-GloVe library, did
+lowercasing, URL deletion, quote normalization, contraction splitting, and
+elided the Twitter-common prefixes ``\#'' and ``@''. On top of this, the
+switch-up in GloVe versions also required a change in tokenizer. The Wikipedia
+version of GloVe, for example, has embeddings for digit-bearing words like
+``2014'' and ``2nd''. When we switched to the version trained on Twitter we
+updated the tokenizer to rewrite the input string in an attempt to cover these
+sorts of gaps, abstracting away years as just ``year'' and spelling out words
+like ``second''. Conversely, the Wikipedia version is missing more recent
+Internetisms like ``lmao'' and ``idk'' (along with a completely different
+interpretation of the abbreviation ``af''), which are especially useful for
+evaluating emotionality in text. We expected the change in embedding library to
+improve performance both due to its adjacency to the dataset and due to the hit
+rate of tokens against each: 93.38\% of our input tokens are recognized by
+Wikipedia-GloVe versus 94.5\% by Twitter-Glove, with 5.23\% of the tokens
+occurring in neither table.
+
+During training, we minimize the loss computed by PyTorch's
+\texttt{nn.BCEWithLogitsLoss}, which is analogous to (cross-entropy) \(\circ\)
+(sigmoid). Because the loss is binary and applied per emotion, the eleven
+outputs are independent sigmoids; in particular, no label's evidence informs
+another's. For most of our runs we weight each loss by the ratio of its negative
+frequency to its positive frequency. Each emotion is represented in less than
+half of the training data, so the intent here is to weigh against strategies
+that effectively discard the data and classify everything as negative. The
+effect is strongest for the rarest classes, which are only present about 5\% of
+the time each. Choosing to reweight losses in this way is expected to improve
+recall -- we miss fewer of the instances of rare classes -- but will make
+precision worse since the model is incentivized to slightly overguess
+``positive'' in general. We'll revisit this choice when we look at the results
+of this experimentation.
+
+\begin{table}[htb]
+  \centering
+  \scalebox{0.9}{%
+\begin{tabular}{lrrr}
+\toprule
+Label & $n_j$ & freq (\%) & pos\_weight \\
+\midrule
+anger        & 2{,}544 & 37.2 & 1.69 \\
+anticipation &   978   & 14.3 & 5.99 \\
+disgust      & 2{,}602 & 38.1 & 1.63 \\
+fear         & 1{,}242 & 18.2 & 4.51 \\
+joy          & 2{,}477 & 36.2 & 1.76 \\
+love         &   700   & 10.2 & 8.77 \\
+optimism     & 1{,}984 & 29.0 & 2.45 \\
+pessimism    &   795   & 11.6 & 7.60 \\
+sadness      & 2{,}008 & 29.4 & 2.41 \\
+surprise     &   361   &  5.3 & 17.94 \\
+trust        &   357   &  5.2 & 18.15 \\
+\bottomrule
+\end{tabular}}
+\caption{\small Per-label frequency in the SemEval-2018 English E-c training split
+($N = 6{,}838$ tweets; labels may co-occur) and the resulting positive-class
+weight $\frac{N - n_j}{n_j}$ used in the loss when class balancing is
+enabled.}
+\label{tab:posweights}
+\end{table}
+
+During validation, we picked a single probability threshold (among multiples of
+5\%) that resulted in the best Jaccard score. This threshold was shared by all
+eleven emotions. This did not affect training directly, except that we used the
+resulting Jaccard score as a measure of how well the model was doing (as opposed
+to, say, always looking at the Jaccard score at threshold 50\%). We tracked this
+value because we allowed the model to train until this score failed to improve
+against validation for five epochs in a row, at which point we suspected
+overfitting and went back to the version of the model that yielded the high
+score. The threshold we then applied to the test set is the one swept at that
+same epoch, so the restored model and its operating threshold are frozen
+together.
+
+\subsection{Methods}
+
+The general format of our experimentation runs was to pick a configuration and
+then run it against eight pre-selected RNG seeds, using the same set of seeds
+for each configuration. All runs share the same train/validation/test splits,
+loss function, threshold sweep, and early-exit protocol described above. We
+describe each phase in the order it was run, noting the modifications we made
+to the scripting along the way; in all, the study comprises 256 runs. Overall,
+the intent was to examine changes due to the following hyperparameters:
+\vspace*{-6pt}
+\begin{itemize}
+\item batch size (default: 64; also tried 32 and 96),
+\item per-batch learning rate (default: \(1 \times 10^{-3}\); also tried
+  \(1 \times 10^{-4}, 3 \times 10^{-4}, 3 \times 10^{-3}, 1 \times 10^{-2}\)),
+\item dropout ratio (default: 0.3; also tried 0.05, 0.1, 0.2, 0.4), and
+\item LSTM output width (``\texttt{hidden}'', default: 128; also tried 64, 96,
+  160), with these first four hyperparameters generally only exercised one at a
+  time;
+\item Wikipedia-GloVe versus Twitter-GloVe;
+\item two versions of the tokenizer, described above;
+\item presence or absence of class-based loss reweighting.
+\end{itemize}
+
+In addition, having done independent runs on batch size, learning rate, dropout,
+and LSTM output width, we tried some runs combining the values that got the best
+result in each hyperparameter to see what their joint performance would be. This
+last batch of runs used eight seeds that weren't used for any of the earlier
+batches, so that the combination was judged on seeds that played no role in
+choosing it.
+
+Specifically, the runs proceeded in this order:
+\vspace*{-6pt}
+\begin{enumerate}
+\item Using Wikipedia-GloVe, the first version of our tokenizer, class-based
+  loss reweighting, and an epoch cap of 40: the default configuration, at hidden
+  width 128 (\(1 \times 8\) runs).
+\item Still on Wikipedia-GloVe, the first tokenizer, and reweighting, a
+  one-factor-at-a-time sweep around those defaults, run with the epoch
+  cap\footnote{\ Six runs required this, all with learning rate
+    \(1 \times 10^{-4}\) or \(3 \times 10^{-4}\), with the longest run requiring
+    56 epochs (i.e. peaking at epoch 41).} raised to 100:
+  \begin{itemize}
+  \item a one-factor-at-a-time sweep around those defaults: each other batch
+    size value (2×8 runs), each other learning rate value (4×8 runs), each other
+    dropout ratio (4×8 runs), and each other hidden width value (3×8 runs);
+  \item the default configuration with two BiLSTM layers instead of one
+    (\(1 \times 8\) runs). The two-layer script retains the first version of
+    the tokenizer, so its one-layer comparators are not tokenizer-matched.
+  \end{itemize}
+\item Using Twitter-GloVe, the second version of our tokenizer, class-based
+  loss reweighting, and the raised epoch cap:
+  \begin{itemize}
+  \item the default configuration (\(1 \times 8\) runs);
+  \item five one-factor deviations: learning rate \(3 \times 10^{-3}\), batch
+    size 32, dropout 0.2, dropout 0.4, and hidden width 96 (\(5 \times 8\)
+    runs);
+    \begin{itemize}
+    \item These were the single-parameter adjustments that showed performance
+      better than the defaults.
+    \end{itemize}
+  \item the default configuration with two BiLSTM layers (\(1 \times 8\)
+    runs), still on the first version of the tokenizer;
+  \item the default configuration without class-based reweighting
+    (\(1 \times 8\) runs);
+  \item the Wikipedia-GloVe defaults re-run under the second version of the
+    tokenizer (\(1 \times 8\) runs), so that the embedding-library comparison
+    holds the tokenizer fixed.
+  \end{itemize}
+\item The fresh-seed replication: each combination of \{default configuration, a
+  three-factor combination determined from the above\} \(\times\) \{with,
+  without\} class-based reweighting \(\times\) \{Wikipedia-GloVe,
+  Twitter-GloVe\} (\(8 \times 8\) runs).
+\end{enumerate}
+
+\subsection{Results and Analysis}
+
+We start from baseline parameters, repeated here for clarity:
+\vspace*{-6pt}
+\begin{itemize}
+\item GloVe trained on Wikipedia + Gigaword (``Wikipedia-GloVe''),
+\item version 1 tokenizer (lowercasing, contraction-splitting, some punctuation management),
+\item batch size 64,
+\item per-batch learning rate \(1 \times 10^{-3}\),
+\item dropout ratio 0.3,
+\item LSTM output width 128, and
+\item class-based loss reweighting (see Table~\ref{tab:posweights}).
+\end{itemize}
+This configuration achieves mean Jaccard \(0.4959 \pm 0.0037\), macro-F1
+\(0.5179 \pm 0.0037\), and micro-F1 \(0.6190 \pm 0.0022\). We determine
+hyperparameters that (mostly) raise these metrics, and check their joint performance.
+
+\subsubsection{Single-Hyperparameter Adjustments on Wikipedia-GloVe}
+
+The first block of experiments varied one hyperparameter at a time around the
+default configuration, under Wikipedia-GloVe and the first version of our
+tokenizer, with class-based reweighting. These runs predate the second version
+of the tokenizer, so their absolute scores are not comparable with later phases.
+Below and throughout the rest of this subsection, quoted ``change'' or
+``difference'' values are based on the pairwise difference between two runs
+against the same seed, rather than a simple difference of summary statistics.
+
+\begin{table}[htb]
+  \centering
+  \scalebox{0.9}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Configuration & test Jaccard & micro F1 & macro F1 & \(\Delta\) Jaccard & wins \\
+\midrule
+default            & 0.4959 $\pm$ 0.0037 & 0.6190 $\pm$ 0.0022 & 0.5179 $\pm$ 0.0037 & --        & --  \\
+\midrule
+batch 16           & 0.5027 $\pm$ 0.0015 & 0.6236 $\pm$ 0.0018 & 0.5166 $\pm$ 0.0030 & +0.0069   & 6/8 \\
+batch 32           & 0.5015 $\pm$ 0.0013 & 0.6217 $\pm$ 0.0013 & 0.5178 $\pm$ 0.0025 & +0.0056   & 5/8 \\
+batch 64 (default) & 0.4959 $\pm$ 0.0037 & 0.6190 $\pm$ 0.0022 & 0.5179 $\pm$ 0.0037 & --        & --  \\
+batch 96           & 0.4926 $\pm$ 0.0031 & 0.6160 $\pm$ 0.0022 & 0.5250 $\pm$ 0.0011 & $-$0.0033 & 3/8 \\
+\midrule
+lr \(1 \times 10^{-4}\)          & 0.4494 $\pm$ 0.0032 & 0.5813 $\pm$ 0.0022 & 0.5015 $\pm$ 0.0013 & $-$0.0465 & 0/8 \\
+lr \(3 \times 10^{-4}\) & 0.4771 $\pm$ 0.0032 & 0.6035 $\pm$ 0.0027 & 0.5162 $\pm$ 0.0017 & $-$0.0187 & 1/8 \\
+lr \(1 \times 10^{-3}\) (default) & 0.4959 $\pm$ 0.0037 & 0.6190 $\pm$ 0.0022 & 0.5179 $\pm$ 0.0037 & --        & --  \\
+lr \(3 \times 10^{-3}\) & 0.5041 $\pm$ 0.0012 & 0.6242 $\pm$ 0.0013 & 0.5178 $\pm$ 0.0020 & +0.0083   & 5/8 \\
+lr \(1 \times 10^{-2}\)          & 0.4881 $\pm$ 0.0012 & 0.6120 $\pm$ 0.0010 & 0.5126 $\pm$ 0.0018 & $-$0.0077 & 2/8 \\
+\midrule
+dropout 0.05       & 0.4971 $\pm$ 0.0036 & 0.6192 $\pm$ 0.0026 & 0.5205 $\pm$ 0.0022 & +0.0012   & 4/8 \\
+dropout 0.1        & 0.4988 $\pm$ 0.0020 & 0.6191 $\pm$ 0.0019 & 0.5149 $\pm$ 0.0024 & +0.0029   & 4/8 \\
+dropout 0.2        & 0.5002 $\pm$ 0.0016 & 0.6216 $\pm$ 0.0016 & 0.5204 $\pm$ 0.0019 & +0.0043   & 4/8 \\
+dropout 0.3 (default) & 0.4959 $\pm$ 0.0037 & 0.6190 $\pm$ 0.0022 & 0.5179 $\pm$ 0.0037 & --        & --  \\
+dropout 0.4        & 0.5020 $\pm$ 0.0018 & 0.6239 $\pm$ 0.0018 & 0.5262 $\pm$ 0.0029 & +0.0061   & 5/8 \\
+dropout 0.5        & 0.5016 $\pm$ 0.0028 & 0.6230 $\pm$ 0.0016 & 0.5271 $\pm$ 0.0018 & +0.0057   & 5/8 \\
+dropout 0.6        & 0.4975 $\pm$ 0.0023 & 0.6209 $\pm$ 0.0020 & 0.5274 $\pm$ 0.0024 & +0.0016 & 4/8 \\
+\midrule
+hidden 64          & 0.4909 $\pm$ 0.0027 & 0.6138 $\pm$ 0.0021 & 0.5192 $\pm$ 0.0027 & $-$0.0049 & 3/8 \\
+hidden 96          & 0.4968 $\pm$ 0.0028 & 0.6195 $\pm$ 0.0021 & 0.5277 $\pm$ 0.0013 & +0.0009   & 5/8 \\
+hidden 128 (default) & 0.4959 $\pm$ 0.0037 & 0.6190 $\pm$ 0.0022 & 0.5179 $\pm$ 0.0037 & --        & --  \\
+hidden 160         & 0.4961 $\pm$ 0.0022 & 0.6177 $\pm$ 0.0019 & 0.5157 $\pm$ 0.0042 & +0.0002   & 3/8 \\
+hidden 256         & 0.4977 $\pm$ 0.0021 & 0.6184 $\pm$ 0.0021 & 0.5132 $\pm$ 0.0019 & +0.0018   & 3/8 \\
+\bottomrule
+\end{tabular}}
+\caption{\small One-at-a-time sweep around the default configuration
+  (Wikipedia-GloVe, first tokenizer version, class reweighting on). Mean test
+  Jaccard, micro F1, and macro F1 with their standard errors over eight seeds;
+  \(\Delta\) Jaccard is the paired per-seed mean difference in Jaccard against
+  the default row on the same seeds. Wins are the number of seeds whose paired
+  Jaccard difference is positive, of 8.}
+\label{tab:ofat6b}
+\end{table}
+
+Batch size, learning rate, and dropout proportion all have values that improve
+our mean test Jaccard by at least one paired standard error above our default,
+though none of them do better than $\sim$2 standard errors. Learning rate is the
+only hyperparameter that shows a falloff at both sides of our testing ranges, so
+it is only for this hyperparameter that we established a reasonable range of
+values -- somewhere above \(1 \times 10^{-3}\) and below \(1 \times 10^{-2}\).
+The behavior on dropout proportion is somewhat similar, though we don't go far
+enough to pick a value that is actually deletrious. The benefit to test Jaccard
+peaks at 0.4, holds at 0.5, and falls off by 0.6.
+
+For batch size, it appears that we get better results with smaller batches, with
+a tradeoff of time in the form of more loops per epoch. Those runs took about
+50\% longer than the average across the rest of the configurations, though they
+did not appear to need any fewer (or more) epochs than the others to converge.
+
+For hidden layer size we appear to be in the right range, but the improvement
+from the nearby test values is well within a single standard error.
+
+With this rough map of desirable hyperparameters in hand, we turn our attention
+to the embedding corpus.
+
+\subsubsection{Switching to Twitter-GloVe}
+
+For the next set of runs, we switched the embedding library to its
+Twitter-trained counterpart, since we hoped to get a corpus more closely aligned
+with the dataset's original source. This required a concurrent change to the
+tokenizer to accommodate the last of numeric words in the Twitter corpus which
+were covered in the Wikipedia version. We tested this change against our default
+hyperparameters against this change, and compared it to a re-run against
+Wikipedia-GloVe to establish a baseline of what the tokenizer alone improved.
+
+\begin{table}[htb]
+  \centering
+  \scalebox{0.9}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Configuration & test Jaccard & micro F1 & macro F1 & \(\Delta\) Jaccard & wins \\
+\midrule
+Wikipedia-GloVe, orig. tokenizer & 0.4959 $\pm$ 0.0037 & 0.6190 $\pm$ 0.0022 & 0.5179 $\pm$ 0.0037 & $-$0.0056        & --  \\
+Wikipedia-GloVe, new tokenizer  & 0.5014 $\pm$ 0.0018 & 0.6239 $\pm$ 0.0015 & 0.5196 $\pm$ 0.0023 & --      & --  \\
+Twitter-GloVe, new tokenizer    & 0.5078 $\pm$ 0.0028 & 0.6319 $\pm$ 0.0020 & 0.5330 $\pm$ 0.0023 & +0.0064 & 6/8 \\
+\bottomrule
+\end{tabular}}
+\caption{\small The embedding-library comparison at the default configuration.
+  Means with standard errors over eight seeds; \(\Delta\) Jaccard is the paired
+  per-seed mean difference in Jaccard, and wins are the number of seeds whose
+  paired Jaccard difference is positive, of 8.}
+\label{tab:twglove}
+\end{table}
+
+Both changes helped. The tokenizer update alone moved the default configuration
+by +0.0056 in test Jaccard (about 1.3 standard errors) and +0.0049 in micro F1
+(seven of eight), while macro F1 stayed where it was. This agrees with an
+amendment intended to patch numeral tokens rather than shifting behavior across
+classes.
+
+The GloVe switch added an additional +0.0064 in Jaccard (about 2.2 standard
+errors) on top of the new-tokenizer baseline, and the other two metrics also
+move: +0.0080 in micro F1 and +0.0134 in macro F1. This last metric, which
+weights treats each emotion class equally regardless of frequency, could come
+from the Twitter embeddings carrying chat-register vocabulary that the minority
+emotions lean on.
+
+We now retry hyperparameter tuning against this new library and tokenizer.
+
+\subsubsection{Single-Hyperparameter Adjustments on Twitter-GloVe}
+
+In the first sweep, we noted the following hyperparameters as getting promising
+improvements above the default:
+\vspace*{-6pt}
+\begin{itemize}
+\item learning rate \(3 \times 10^{-3}\);
+\item batch sizes 16 and 32;
+\item dropout 0.2, 0.4, and 0.5; and
+\item hidden widths 96 and 256.
+\end{itemize}
+We examine only these going forward, since the initial wave of trials already
+established negative ranges on each axis. Conditions aside from those single
+hyperparameter adjustments and the new tokenizer/embedding library are the same;
+in particular, we are still using class-based loss reweighting.
+
+\begin{table}[htb]
+  \centering
+  \scalebox{0.9}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Configuration & test Jaccard & micro F1 & macro F1 & \(\Delta\) Jaccard & wins \\
+\midrule
+WP-GloVe default       & 0.5014 $\pm$ 0.0018 & 0.6239 $\pm$ 0.0015 & 0.5196 $\pm$ 0.0023 & $-$0.0064 & --  \\
+Tw-GloVe default       & 0.5078 $\pm$ 0.0028 & 0.6319 $\pm$ 0.0020 & 0.5330 $\pm$ 0.0023 & --      & --  \\
+lr \(3 \times 10^{-3}\) & 0.5172 $\pm$ 0.0013 & 0.6403 $\pm$ 0.0010 & 0.5308 $\pm$ 0.0021 & +0.0094 & 6/8 \\
+batch 16               & 0.5155 $\pm$ 0.0014 & 0.6381 $\pm$ 0.0011 & 0.5306 $\pm$ 0.0030 & +0.0077   & 7/8 \\
+batch 32               & 0.5146 $\pm$ 0.0014 & 0.6386 $\pm$ 0.0012 & 0.5328 $\pm$ 0.0029 & +0.0068 & 7/8 \\
+dropout 0.2            & 0.5074 $\pm$ 0.0023 & 0.6319 $\pm$ 0.0015 & 0.5358 $\pm$ 0.0021 & $-$0.0004 & 4/8 \\
+dropout 0.4            & 0.5110 $\pm$ 0.0027 & 0.6356 $\pm$ 0.0021 & 0.5319 $\pm$ 0.0026 & +0.0032 & 6/8 \\
+dropout 0.5            & 0.5115 $\pm$ 0.0015 & 0.6344 $\pm$ 0.0011 & 0.5337 $\pm$ 0.0020 & +0.0037   & 5/8 \\
+hidden 96              & 0.5068 $\pm$ 0.0020 & 0.6323 $\pm$ 0.0014 & 0.5338 $\pm$ 0.0034 & $-$0.0010 & 4/8 \\
+hidden 256             & 0.5146 $\pm$ 0.0025 & 0.6367 $\pm$ 0.0017 & 0.5271 $\pm$ 0.0023 & +0.0068   & 7/8 \\
+\bottomrule
+\end{tabular}}
+\caption{\small Eight adjustments from the first sweep, re-run under
+  Twitter-GloVe with all other hyperparameters at their defaults. Results for
+  default hyperparameters under both embedding libraries are repeated here for
+  ease of comparison. Wins are the number of seeds whose paired Jaccard
+  difference is positive, of 8.}
+\label{tab:ofat27b}
+\end{table}
+
+Six of the eight adjustments show improvement in the mean test Jaccard relative
+to the baseline. The learning-rate adjustment, worth about 1.8 paired standard
+errors on the first sweep, is worth about 3.6 here (+0.0094). The runs with
+batch size at 16 and 32 go from about 2.0 and 1.4 standard errors on the first
+sweep to about 3.7 and 3.4 here (+0.0077 and +0.0068). Dropout 0.4 and 0.5 both
+show small improvements, but dropout 0.2 does worse than the defaults (if only
+slightly so). Its benefit to test Jaccard appears to peak at 0.4 and reverse by
+0.6, while macro-F1 keeps improving as the dropout proportion rises.
+
+Hidden width 256 is worth about 3.6 paired standard errors here (+0.0068, seven
+of eight) even though the identical adjustment is small under Wikipedia-GloVe
+(+0.0018, three of eight). Hidden width 96, on the other hand, was one of the
+two hyperparameter values that made things worse.
+
+We note that all of these runs still stays solidly above the results achieved in
+all three metrics by default hyperparameters on Wikipedia-GloVe, whose results
+are repeated in Table~\ref{tab:ofat27b} for ease of comparison. This
+demonstrates that the improvement from the embedding library switch was not an
+artifact of the particular hyperparameter values chosen as default. However, we
+did assume that the negative performance of certain hyperparameter settings
+would carry over cleanly just as the positive results have. A full replication
+would have examined those values as well.
+
+The three adjustments demonstrating improvement here -- learning rate
+\(3 \times 10^{-3}\), batch size 32, and dropout rate 0.4 -- will be carried
+forward for a combination test later.
+
+\subsubsection{A Two-Layer Variant (BiBiLSTM?)}
+
+We take a detour here to examine whether our results can be further improved by
+the addition of a second BiLSTM layer. We use the default hyperparameter
+configuration only, with class-based loss reweighting, but checked against both
+embedding libraries using the newer version of the tokenizer.
+
+\begin{table}[htb]
+  \centering
+  \scalebox{0.9}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Configuration & test Jaccard & micro F1 & macro F1 & \(\Delta\) Jaccard & wins \\
+  \midrule
+WP-GloVe, one layer    & 0.5014 $\pm$ 0.0018 & 0.6239 $\pm$ 0.0015 & 0.5196 $\pm$ 0.0023 & --        & --  \\
+WP-GloVe, two layers   & 0.4996 $\pm$ 0.0033 & 0.6190 $\pm$ 0.0027 & 0.5207 $\pm$ 0.0026 & $-$0.0019 & 5/8 \\
+Tw-GloVe, one layer    & 0.5078 $\pm$ 0.0028 & 0.6319 $\pm$ 0.0020 & 0.5330 $\pm$ 0.0023 & +0.0064   & 6/8 \\
+Tw-GloVe, two layers   & 0.5161 $\pm$ 0.0019 & 0.6375 $\pm$ 0.0017 & 0.5312 $\pm$ 0.0028 & +0.0147   & 8/8 \\
+\bottomrule
+\end{tabular}}
+\caption{\small The two-layer variant at default hyperparameters, against both
+  embedding libraries. \(\Delta\) Jaccard and wins are relative to the WP-Glove
+  single-layer runs.}
+\label{tab:twolayer}
+\end{table}
+
+Under Wikipedia-GloVe, the second layer doesn't help. Under the Twitter table,
+however, it is worth about 2.6 paired standard errors (+0.0083). This gain from
+an increase in precision on most classes, while recall simultaneously falls.
+This means that we've removed both true and false positives, but more of the
+latter than the former. Micro F1 therefore improves by +0.0056 because it pools
+all eleven classes' decisions and counts every removed false positive, however
+rare its class.
+
+However, recall drops in nine of the elevent classes, and it is heaviest in the
+least common ones. This indicates that true positives were sacrificed in greater
+proportion for those emotions. As a result, macro F1, which weighs each class
+equally, is slightly negative from the addition of a second layer. This theme of
+balancing outright correctness against proper detection on rare classes is one
+we've already seen with class-based loss reweighting.
+
+\begin{table}[htb]
+ \centering
+ \scalebox{0.9}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Emotion & frequency & \(\Delta\) precision & \(\Delta\) recall & \(\Delta\) F1 & wins \\
+ \midrule
+joy          & 1442 & $-$0.0005 $\pm$ 0.0092 & +0.0022 $\pm$ 0.0102 & +0.0011 $\pm$ 0.0026 &  6/8 \\
+optimism     & 1143 & +0.0033 $\pm$ 0.0076 & $-$0.0133 $\pm$ 0.0133 & $-$0.0043 $\pm$ 0.0044 &  1/8 \\
+anger        & 1101 & +0.0175 $\pm$ 0.0133 & $-$0.0131 $\pm$ 0.0182 & +0.0044 $\pm$ 0.0018 &  7/8 \\
+disgust      & 1099 & +0.0021 $\pm$ 0.0120 & $-$0.0152 $\pm$ 0.0196 & $-$0.0052 $\pm$ 0.0038 &  2/8 \\
+sadness      &  960 & +0.0237 $\pm$ 0.0170 & $-$0.0406 $\pm$ 0.0241 & $-$0.0081 $\pm$ 0.0032 &  1/8 \\
+love         &  516 & +0.0234 $\pm$ 0.0134 & $-$0.0526 $\pm$ 0.0311 & $-$0.0046 $\pm$ 0.0067 &  3/8 \\
+fear         &  485 & +0.0142 $\pm$ 0.0288 & +0.0139 $\pm$ 0.0230 & +0.0164 $\pm$ 0.0081 &  6/8 \\
+anticipation &  425 & +0.0188 $\pm$ 0.0079 & $-$0.0468 $\pm$ 0.0244 & $-$0.0055 $\pm$ 0.0074 &  3/8 \\
+pessimism    &  375 & +0.0085 $\pm$ 0.0105 & $-$0.0473 $\pm$ 0.0346 & $-$0.0081 $\pm$ 0.0147 &  5/8 \\
+surprise     &  170 & +0.0094 $\pm$ 0.0060 & $-$0.0346 $\pm$ 0.0326 & $-$0.0037 $\pm$ 0.0099 &  3/8 \\
+trust        &  153 & +0.0095 $\pm$ 0.0071 & $-$0.0621 $\pm$ 0.0344 & $-$0.0026 $\pm$ 0.0076 &  4/8 \\
+\bottomrule
+\end{tabular}}
+\caption{\small Average per-class differences between the one- and two-layer
+  Twitter-GloVe runs. Wins are the proportion of seeds where the two-layer model
+  gets an increase in F1.}
+\label{tab:twolayer_perclass}
+\end{table}
+
+In any case, our interpretation of what we're seeing is that the value of adding
+an extra layer is contingent on coverage from the embedding library. The second
+BiLSTM has little to add when sufficiently many input features are
+out-of-domain, but can contribute measurably if they are in-corpus, being worth
++0.0165 in test Jaccard between the two two-layer runs.
+
+We did not do any further experimentation to check two-layer performance during
+single-hyperparameter sweeps. However, we will incorporate it into our ending
+check of joint performance of all the positive single tunings.
+
+\subsubsection{Removing Class-Based Loss Reweighting}
+
+Up to this point all runs have used class-based loss weighting to make training
+more sensitive to performance on the least common classes. This was based on the
+assumption that more heavily penalizing misses on rare emotions, at the cost of
+some false positives, yields a better classifier. Since we are increasing our
+risk of false positives, we expect recall to go up and precision to go down. So
+here, we do a run against Twitter-GloVe and our default hyperparameters
+(including using only one layer of BiLSTM) and see what removing that mechanism
+does (so that our loss function is just plain binary cross-entropy).
+
+\begin{table}[htb]
+  \centering
+  \scalebox{0.9}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Metric & weighted & unweighted & \(\Delta\) & paired SEM & wins \\
+\midrule
+test Jaccard & 0.5078 $\pm$ 0.0028 & 0.5542 $\pm$ 0.0011 & +0.0463 & 0.0036 & 8/8 \\
+micro F1     & 0.6319 $\pm$ 0.0020 & 0.6714 $\pm$ 0.0011 & +0.0395 & 0.0027 & 8/8 \\
+macro F1     & 0.5330 $\pm$ 0.0023 & 0.5166 $\pm$ 0.0036 & $-$0.0165 & 0.0046 & 1/8 \\
+\bottomrule
+\end{tabular}}
+\caption{\small Change in statistics due to use of per-class loss reweighting.}
+\label{tab:reweight}
+\end{table}
+
+Removing the weights actually produces the largest positive effect we've
+measured: +0.0463 in test Jaccard ($\sim$13 standard errors). Micro F1 moves the same
+way (+0.0395). Macro F1 falls, which we expected. The per-emotion view in
+Table~\ref{tab:peremotion} demonstrates the effect on each class.
+
+\begin{table}[htb]
+  \centering
+  \scalebox{0.8}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Emotion & freq & weight & prec.\ (w) & prec.\ (u) & recall (w) & recall (u) & F1 (w) & F1 (u) \\
+\midrule
+joy          & 1442 &  1.76 & \highlight[green]{0.8301} & \highlight[white]{0.7951} & \highlight[white]{0.7825} & \highlight[green]{0.8420} & \highlight[white]{0.8045} & \highlight[green]{0.8178} \\
+optimism     & 1143 &  2.45 & \highlight[green]{0.6611} & \highlight[white]{0.6592} & \highlight[white]{0.7266} & \highlight[green]{0.7637} & \highlight[white]{0.6911} & \highlight[green]{0.7065} \\
+anger        & 1101 &  1.69 & \highlight[white]{0.6977} & \highlight[green]{0.7194} & \highlight[white]{0.7902} & \highlight[green]{0.7910} & \highlight[white]{0.7402} & \highlight[green]{0.7526} \\
+disgust      & 1099 &  1.63 & \highlight[white]{0.6657} & \highlight[green]{0.6671} & \highlight[white]{0.7723} & \highlight[green]{0.7962} & \highlight[white]{0.7142} & \highlight[green]{0.7248} \\
+sadness      &  960 &  2.41 & \highlight[white]{0.6099} & \highlight[green]{0.6495} & \highlight[white]{0.6607} & \highlight[green]{0.6676} & \highlight[white]{0.6308} & \highlight[green]{0.6510} \\
+love         &  516 &  8.77 & \highlight[white]{0.5125} & \highlight[green]{0.6007} & \highlight[green]{0.7163} & \highlight[white]{0.6000} & \highlight[white]{0.5946} & \highlight[green]{0.5975} \\
+fear         &  485 &  4.51 & \highlight[white]{0.6315} & \highlight[green]{0.7106} & \highlight[green]{0.6894} & \highlight[white]{0.6371} & \highlight[white]{0.6541} & \highlight[green]{0.6683} \\
+anticipation &  425 &  5.99 & \highlight[white]{0.2642} & \highlight[green]{0.3437} & \highlight[green]{0.3712} & \highlight[white]{0.1997} & \highlight[green]{0.3064} & \highlight[white]{0.2446} \\
+pessimism    &  375 &  7.60 & \highlight[white]{0.2923} & \highlight[green]{0.4076} & \highlight[green]{0.4417} & \highlight[white]{0.2537} & \highlight[green]{0.3470} & \highlight[white]{0.3035} \\
+surprise     &  170 & 17.94 & \highlight[white]{0.1726} & \highlight[green]{0.4627} & \highlight[green]{0.2816} & \highlight[white]{0.0574} & \highlight[green]{0.2105} & \highlight[white]{0.1003} \\
+trust        &  153 & 18.15 & \highlight[white]{0.1196} & \highlight[green]{0.3151} & \highlight[green]{0.3194} & \highlight[white]{0.0743} & \highlight[green]{0.1701} & \highlight[white]{0.1155} \\
+\bottomrule
+\end{tabular}}
+\caption{\small Per-emotion precision, recall, and F1 under both (w)eighted and
+  (u)nweighted regimes. The bigger number in each pair is highlighted. Weight is
+  the positive-class weight used for losses against that class in training
+  (mirrored from Table~\ref{tab:posweights}).}
+\label{tab:peremotion}
+\end{table}
+
+
+\subsubsection{AI Usage Disclosure}
+
+For this section of the project, an LLM was heavily used for data management:
+launching the combinatorially-many run types and keeping them organized, then
+collating the contents of the various CSVs produced into the tables above. It
+was also used for some \LaTeX\ formatting assistance and grammatical
+verification.\footnote{The author is obliged to note: those aren't em-dashes;
+  they're artisanally misused en-dashes.}

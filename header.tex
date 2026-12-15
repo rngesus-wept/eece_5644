@@ -125,3 +125,21 @@
 \newtheorem{conj}[thm]{Conjecture}
 \theoremstyle{definition}
 \newtheorem{defn}[thm]{Definition}
+
+\parskip 4pt
+\setlist[itemize]{itemsep=2pt, parsep=0pt}
+\setlist[enumerate]{itemsep=2pt, parsep=0pt}
+
+\makeatletter
+\newcommand{\highlight}[2][yellow]{%
+  \ifmmode
+    \mathchoice
+      {\colorbox{#1}{$\displaystyle#2$}}%
+      {\colorbox{#1}{$\textstyle#2$}}%
+      {\colorbox{#1}{$\scriptstyle#2$}}%
+      {\colorbox{#1}{$\scriptscriptstyle#2$}}%
+  \else
+    \colorbox{#1}{#2}%
+  \fi
+}
+\makeatother
