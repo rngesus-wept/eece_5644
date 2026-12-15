@@ -451,18 +451,9 @@ forward for a combination test later.
 \subsubsection{A Two-Layer Variant (BiBiLSTM?)}
 
 We take a detour here to examine whether our results can be further improved by
-the addition of a second BiLSTM layer.
-
-Alongside the sweep we also ran the model with a second BiLSTM layer, at the
-default configuration only: under both embedding libraries, with class
-reweighting, on the original eight seeds. We did not repeat the two-layer
-configuration across the other hyperparameters -- after seeing little
-improvement from it, the sweep budget went to the single-layer factors instead
--- so what follows rests on four cells, not a sweep. One bookkeeping fact
-matters before reading them: the two-layer script retains the first version of
-the tokenizer (as noted in the methods), so each two-layer run is compared
-against the era-matched one-layer run of the same library, and the library sides
-of Table~\ref{tab:twolayer} sit in different tokenizer eras.
+the addition of a second BiLSTM layer. We use the default hyperparameter
+configuration only, with class-based loss reweighting, but checked against both
+embedding libraries using the newer version of the tokenizer.
 
 \begin{table}[htb]
   \centering
@@ -471,47 +462,42 @@ of Table~\ref{tab:twolayer} sit in different tokenizer eras.
 \toprule
 Configuration & test Jaccard & micro F1 & macro F1 & \(\Delta\) Jaccard & wins \\
   \midrule
-WP-GloVe, one layer    & 0.5014 $\pm$ 0.0018 & 0.6239 $\pm$ 0.0015 & 0.5196 $\pm$ 0.0023 & --  & --  \\
-WP-GloVe, two layers   & 0.4982 $\pm$ 0.0023 & 0.6189 $\pm$ 0.0023 & 0.5186 $\pm$ 0.0031 & +0.0023 & 4/8 \\
-\midrule
-Tw-GloVe, one layer    & 0.5078 $\pm$ 0.0028 & 0.6319 $\pm$ 0.0020 & 0.5330 $\pm$ 0.0023 & --      & --  \\
-Tw-GloVe, two layers   & 0.5135 $\pm$ 0.0029 & 0.6357 $\pm$ 0.0028 & 0.5326 $\pm$ 0.0025 & +0.0057 & 8/8 \\
+WP-GloVe, one layer    & 0.5014 $\pm$ 0.0018 & 0.6239 $\pm$ 0.0015 & 0.5196 $\pm$ 0.0023 & --        & --  \\
+WP-GloVe, two layers   & 0.4996 $\pm$ 0.0033 & 0.6190 $\pm$ 0.0027 & 0.5207 $\pm$ 0.0026 & $-$0.0019 & 5/8 \\
+Tw-GloVe, one layer    & 0.5078 $\pm$ 0.0028 & 0.6319 $\pm$ 0.0020 & 0.5330 $\pm$ 0.0023 & +0.0064   & 6/8 \\
+Tw-GloVe, two layers   & 0.5161 $\pm$ 0.0019 & 0.6375 $\pm$ 0.0017 & 0.5312 $\pm$ 0.0028 & +0.0147   & 8/8 \\
 \bottomrule
 \end{tabular}}
-\caption{\small The two-layer variant at the default configuration, against
-  the era-matched one-layer run of the same embedding library (the two
-  one-layer rows are the comparators, hence no \(\Delta\)). Means with
-  standard errors over eight seeds; \(\Delta\) Jaccard is the paired per-seed
-  mean difference in Jaccard, and wins counts the seeds whose paired
-  difference is positive, of 8.}
+\caption{\small The two-layer variant at default hyperparameters, against both
+  embedding libraries. \(\Delta\) Jaccard and wins are relative to the WP-Glove
+  single-layer runs.}
 \label{tab:twolayer}
 \end{table}
 
-Under Wikipedia-GloVe, the second layer is flat: +0.0023 in test Jaccard
-(four of eight seeds), with micro and macro similarly unmoved. Under the
-Twitter table it is positive on all eight seeds (+0.0057), but this contrast
-is conservative in the two-layer side's disfavor: those runs carry the first
-tokenizer, missing the numeral amendments their one-layer comparator
-receives, so the matched effect is at least this large. The reading is that
-depth's value depends on the representation -- a second layer has little to
-add when the input features are out-of-domain, and measurable work to do
-when they are not.
+Under Wikipedia-GloVe, the second layer doesn't help. Under the Twitter table,
+however, it is worth about 2.6 paired standard errors (+0.0083). This gain is
+concentrated in an improvement on the most common classes: micro F1 improves by
++0.0056, while macro F1 is flat to slightly negative. Our interpretation is that
+the value of adding an extra layer is contingent on coverage from the embedding
+library. The second BiLSTM has little to add when sufficiently many input
+features are out-of-domain, but can contribute measurably if they are in-corpus,
+being worth +0.0165 in test Jaccard between the two two-layer runs.
 
-The same comparison strengthens the vocabulary effect. Between the two
-two-layer rows -- which share the first tokenizer, so this contrast is
-era-matched -- the Twitter table is worth +0.0153 in test Jaccard (seven of
-eight seeds), +0.0168 in micro F1 and +0.0140 in macro F1 (eight of eight
-each), against +0.0064, +0.0080, and +0.0134 respectively at one layer.
-In-domain representations and extra depth compound rather than substitute
-for each other.
-
-Two caveats bound these conclusions. The depth effect is shown at one
-configuration and one hidden size, in the reweighted regime (these runs
-predate the weighting ablation below); the natural follow-ups -- two layers
-under the unweighted configuration, or at the improved learning rate --
-remain untested. And the two-layer cells never enter the configuration
-ladder: the best two-layer result here (0.5135) sits well below the
-one-layer configurations that the following sections build on.
+The two-layer cells do not enter the configuration ladder, and we did not
+fold a second layer into the single-factor sweeps: at roughly 2.6 paired
+standard errors on one configuration, the depth effect sits in the same
+evidence class as the batch-16 and hidden-256 adjustments -- promising, but
+nowhere near the roughly 13 paired standard errors of the class-weighting
+effect, the only change we adopt on first evidence. It also shares a table
+with three other nominal positives in the 2.6--3.7 range on the same eight
+seeds, and adopting each as it appears would select on seed noise. So when we
+drew up the fresh-seed replication of the combination, we included a two-layer
+arm alongside the unweighted loss: the depth question, and whether it survives
+the regime the champion actually uses, is answered by the same out-of-sample
+machinery rather than by adoption on selection seeds. Until that replication
+reports, a second layer is a candidate refinement, not a champion: the best
+two-layer cell here (0.5161) trails the single-layer sweep's best (0.5171)
+and sits far below the unweighted configurations that follow.
 
 \subsubsection{AI Usage Disclosure}
 
