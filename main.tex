@@ -27,20 +27,20 @@ Plutchik's wheel: anger, anticipation, disgust, fear, joy, sadness, surprise and
 trust. We compare four families of models on the same splits. The first is
 classical machine learning: an SVM on word unigrams (the official baseline), and
 logistic regression and linear SVMs on TF-IDF features. The second is a
-recurrent network: a BiLSTM with attention. The third is fine-tuned
-transformers: BERT, RoBERTa, the Twitter-pretrained TimeLM model, and a
-SpanEmo-style model that adds the emotion names to the input and a loss that
-uses correlations between emotions. The fourth is large language models prompted
-with zero or a few examples. We tune hyperparameters for each model on the
-validation set and choose a separate decision threshold for each emotion to
-handle the rarest classes, surprise and trust, which each appear in only about
-5\% of tweets. We report Jaccard accuracy, the official metric, along with
-micro-F1 and macro-F1. [The best model, X, reached a Jaccard accuracy of X and a
-  macro-F1 of X on the test set.] [Fine-tuned transformers beat the classical
-  baselines by X points, and few-shot LLMs scored X.] [The hardest emotions were
-  X and X, which were most often confused with X.] These results show how much
-each step from classical models to transformers and LLMs adds for fine-grained
-emotion detection, and where current models still fall short.
+recurrent network: a BiLSTM. The third is fine-tuned transformers: BERT,
+RoBERTa, the Twitter-pretrained TimeLM model, and a SpanEmo-style model that
+adds the emotion names to the input and a loss that uses correlations between
+emotions. The fourth is large language models prompted with zero or a few
+examples. We tune hyperparameters for each model on the validation set and
+choose a separate decision threshold for each emotion to handle the rarest
+classes, surprise and trust, which each appear in only about 5\% of tweets. We
+report Jaccard accuracy, the official metric, along with micro-F1 and macro-F1.
+[The best model, X, reached a Jaccard accuracy of X and a macro-F1 of X on the
+  test set.] [Fine-tuned transformers beat the classical baselines by X points,
+  and few-shot LLMs scored X.] [The hardest emotions were X and X, which were
+  most often confused with X.] These results show how much each step from
+classical models to transformers and LLMs adds for fine-grained emotion
+detection, and where current models still fall short.
 \end{abstract}
 
 \input{bilstm/bilstm}

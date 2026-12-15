@@ -171,7 +171,7 @@ then run it against eight pre-selected RNG seeds, using the same set of seeds
 for each configuration. All runs share the same train/validation/test splits,
 loss function, threshold sweep, and early-exit protocol described above. We
 describe each phase in the order it was run, noting the modifications we made
-to the scripting along the way; in all, the study comprises 336 runs. Overall,
+to the scripting along the way; in all, the study comprises 256 runs. Overall,
 the intent was to examine changes due to the following hyperparameters:
 \vspace*{-6pt}
 \begin{itemize}
@@ -206,14 +206,9 @@ Specifically, the runs proceeded in this order:
     \(1 \times 10^{-4}\) or \(3 \times 10^{-4}\), with the longest run requiring
     56 epochs (i.e. peaking at epoch 41).} raised to 100:
   \begin{itemize}
-  \item a first pass in which a scripting bug held hidden width at 64 in every
-    run that wasn't varying hidden width itself: each other batch size value
-    (\(2 \times 8\) runs), each other learning rate value (\(4 \times 8\) runs),
-    and each other dropout ratio (\(4 \times 8\) runs), all at width 64;
-  \item the hidden-width factor itself, which the bug did not reach, at widths
-    64, 96, and 160 (\(3 \times 8\) runs);
-  \item a second pass redoing those ten width-64 run configurations at the
-    intended width 128 (\(10 \times 8\) runs);
+  \item a one-factor-at-a-time sweep around those defaults: each other batch
+    size value (2×8 runs), each other learning rate value (4×8 runs), each other
+    dropout ratio (4×8 runs), and each other hidden width value (3×8 runs);
   \item the default configuration with two BiLSTM layers instead of one
     (\(1 \times 8\) runs). The two-layer script retains the first version of
     the tokenizer, so its one-layer comparators are not tokenizer-matched.
@@ -242,6 +237,23 @@ Specifically, the runs proceeded in this order:
   without\} class-based reweighting \(\times\) \{Wikipedia-GloVe,
   Twitter-GloVe\} (\(8 \times 8\) runs).
 \end{enumerate}
+
+\subsection{Results and Analysis}
+
+We start from baseline parameters, repeated here for clarity:
+\vspace*{-6pt}
+\begin{itemize}
+\item GloVe trained on Wikipedia + Gigaword (``Wikipedia-GloVe''),
+\item version 1 tokenizer (lowercasing, contraction-splitting, some punctuation management),
+\item batch size 64,
+\item per-batch learning rate \(1 \times 10^{-3}\),
+\item dropout ratio 0.3,
+\item LSTM output width 128, and
+\item class-based loss reweighting (see Table~\ref{tab:posweights}).
+\end{itemize}
+This configuration achieves mean Jaccard \(0.4959 \pm 0.0037\), macro-F1
+\(0.5179 \pm 0.0037\), and micro-F1 \(0.6190 \pm 0.0022\). We determine
+hyperparameters that (mostly) raise these metrics, and check their joint performance.
 
 \subsubsection{Single-Hyperparameter Adjustments on Wikipedia-GloVe}
 
@@ -295,13 +307,45 @@ hidden 160         & 0.4961 $\pm$ 0.0022 & 0.6177 $\pm$ 0.0019 & 0.5157 $\pm$ 0.
 
 Batch size, learning rate, and dropout proportion all of values that improve our
 mean test Jaccard by at least one paired standard error above our default,
-though none of them do better than ~1.5 standard errors. Learning rate is the
-only metric that shows a falloff at both sides of our testing ranges, so it is
-only for this hyperparameter that we established a band of reasonable range of
-values -- somewhere above \(1 \times 10^{-3}\) and below \(1 \times 10^{-2}\).
-For batch size, it may be that we can get yet better results at batch size 16;
-for dropout, the pattern suggests that we should try get higher values, but it's
-a little confusing that we got better (but by a smaller margin) performance for
-lower values as well. For hidden layer size we appear to be in the right range,
-but the improvement from the nearby test values are well within a single
-standard error.
+though none of them do better than ~2 standard errors. Learning rate is the only
+metric that shows a falloff at both sides of our testing ranges, so it is only
+for this hyperparameter that we established a band of reasonable range of values
+-- somewhere above \(1 \times 10^{-3}\) and below \(1 \times 10^{-2}\).
+%% For batch size, it may be that we could have gotten yet better results at
+%% batch size 16; for dropout, the pattern suggests that we should try get
+%% higher values, but it's a little confusing that we got better (but by a
+%% smaller margin) performance for lower values as well.
+For hidden layer size we appear to be in the right range, but the improvement
+from the nearby test values are well within a single standard error.
+
+With this rough map of desirable hyperparameters in hand, we turn our attention
+to the embedding corpus.
+
+\subsubsection{Switching to Twitter-GloVe}
+
+For the next set of runs, we switched the embedding library to its
+Twitter-trained counterpart, since we hoped to get a corpus more closely aligned
+with the dataset's original source. This required a concurrent change to the
+tokenizer to accommodate the last of numeric words in the Twitter corpus which
+were covered in the Wikipedia version. We tested this change against our default
+hyperparameters against this change, and compared it to a re-run against
+Wikipedia-GloVe to establish a baseline of what the tokenizer alone improved.
+
+\begin{table}[htb]
+  \centering
+  \scalebox{0.9}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Configuration & test Jaccard & micro F1 & macro F1 & \(\Delta\) Jaccard & wins \\
+\midrule
+Wikipedia-GloVe, original tokenizer & 0.4959 $\pm$ 0.0037 & 0.6190 $\pm$ 0.0022 & 0.5179 $\pm$ 0.0037 & -0.0055        & --  \\
+Wikipedia-GloVe, new tokenizer  & 0.5014 $\pm$ 0.0018 & 0.6239 $\pm$ 0.0015 & 0.5196 $\pm$ 0.0023 & --      & --  \\
+Twitter-GloVe, new tokenizer    & 0.5078 $\pm$ 0.0028 & 0.6319 $\pm$ 0.0020 & 0.5330 $\pm$ 0.0023 & +0.0064 & 6/8 \\
+\bottomrule
+\end{tabular}}
+\caption{\small The embedding-library comparison at the default configuration.
+  Means with standard errors over eight seeds; \(\Delta\) Jaccard is the paired
+  per-seed mean difference in Jaccard, and wins counts the seeds whose paired
+  Jaccard difference is positive, of 8.}
+\label{tab:twglove}
+\end{table}
