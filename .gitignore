@@ -6,6 +6,7 @@ main.pdf
 *.fdb_latexmk
 *.fls
 *.out
+*.dvi
 *.synctex.gz
 *.toc
 *.lof
@@ -32,3 +33,13 @@ out/
 # pipenv virtual environment configuration  -charles
 Pipfile
 Pipfile.lock
+
+# an input that I suspect everyone will need to extract on their own anyway
+# the version of the file I have has sha256sum
+# 91125602f730fea7ca768736c6f442e668b49db095682bf2aad375db061c21ed
+glove.6B.300d.txt
+glove_embed.npz
+
+# 26bc953cbe1077faf0f69aba80c45b3cd90a665bb4b96ebd10f8876f06eb1e48
+glove.twitter.27B.200d.txt
+glove_twitter_embed.npz
