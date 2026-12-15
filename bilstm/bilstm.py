@@ -80,8 +80,9 @@ DIGIT_WORDS = {
     '4th': 'fourth', '5th': 'fifth', '6th': 'sixth', '7th': 'seventh',
     '8th': 'eighth', '9th': 'ninth', '10th': 'tenth',
 }
-def tokenize(text):
-    """Split an input text into pieces. This is just a split; no embedding math yet."""
+def tokenize(text, version=2):
+    """Split an input text into pieces. This is just a split; no embedding math yet.
+    """
     text = text.lower()
     text = re.sub(r"https?://\S+|www\.\S+|pic\.twitter\.com/\S+", " ", text)
     text = re.sub(r"[#@]", " ", text)
@@ -89,17 +90,21 @@ def tokenize(text):
     text = re.sub(r"n't\b", " n't", text)
     text = re.sub(r"'(m|re|ll|ve|d|s)\b", r" '\1", text)
     text = re.sub(r"\by'all('?s)?\b", "you all", text)
-    text = re.sub(r"\b(19|20)\d{2}\b", "year", text)
-    text = re.sub(r"\b\d+(st|nd|rd|th)?\b",
-                  lambda m: DIGIT_WORDS.get(m.group(), ""), text)
+    if version >= 2:
+        text = re.sub(r"\b(19|20)\d{2}\b", "year", text)
+        text = re.sub(r"\b\d+(st|nd|rd|th)?\b",
+                      lambda m: DIGIT_WORDS.get(m.group(), ""), text)
     tokens = re.findall(r"n't|'(?:m|re|ll|ve|d|s)\b|\w+(?:'\w+)*", text)
-    return [t for t in tokens if not t.isdigit()]
+    if version >= 2:
+        return [t for t in tokens if not t.isdigit()]
+    return tokens
 
 
-def to_token_ids(texts: list, index_for_token: dict[str, int], unknown_id=1):
+def to_token_ids(texts: list, index_for_token: dict[str, int],
+                 unknown_id=1, tokenizer_version=2):
     result, tokens_total, tokens_missed, missed_tokens = [], 0, 0, Counter()
     for text in texts:
-        tokens = tokenize(text)
+        tokens = tokenize(text, tokenizer_version)
         row = []
         for token in tokens:
             tokens_total += 1
@@ -201,10 +206,12 @@ def main(config):
     describe(splits)
 
     training_texts, training_labels = splits['train']
-    training_token_ids = to_token_ids(training_texts, index_for_token)
+    training_token_ids = to_token_ids(training_texts, index_for_token,
+                                      tokenizer_version=config["tokenizer_version"])
 
     validation_texts, validation_labels = splits['validation']
-    validation_token_ids = to_token_ids(validation_texts, index_for_token)
+    validation_token_ids = to_token_ids(validation_texts, index_for_token,
+                                        tokenizer_version=config["tokenizer_version"])
 
     model = BiLSTM(embeddings, config)
     optimizer = torch.optim.Adam(model.parameters(), lr=config['lr'])
@@ -266,7 +273,8 @@ def main(config):
     print('done training!')
 
     test_texts, test_labels = splits['test']
-    test_token_ids = to_token_ids(test_texts, index_for_token)
+    test_token_ids = to_token_ids(test_texts, index_for_token,
+                                  tokenizer_version=config["tokenizer_version"])
     model.load_state_dict(torch.load(model_path), strict=False)
     test_predicted, test_actual, test_loss = (
         predict(model, test_token_ids, test_labels, config, loss_fn))
@@ -340,6 +348,8 @@ if __name__ == '__main__':
                         help='stop after this many epochs with no validation gain')
     parser.add_argument('--no-pos-weight', action='store_true',
                         help='ablation: plain BCE, no class-balanced positive weights')
+    parser.add_argument('--tokenizer-version', type=int, default=2,
+                        help='1 = original tokenizer; 2 = adds the digit/ordinal map')
     parser.add_argument('--glove', default=os.environ.get('GLOVE_PATH', 'glove.6B.300d.txt'),
                         help='path to the raw GloVe vectors file')
     parser.add_argument('--embed-cache', default='glove_embed.npz',
