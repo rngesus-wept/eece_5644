@@ -71,22 +71,49 @@ def load_embeddings(config):
     return index_for_token, embeddings
 
 
-def tokenize(text):
-    """Split an input text into pieces. This is just a split; no embedding math yet."""
+DIGIT_WORDS = {
+    '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four',
+    '5': 'five', '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine',
+    '10': 'ten', '11': 'eleven', '12': 'twelve', '13': 'thirteen',
+    '14': 'fourteen', '15': 'fifteen', '16': 'sixteen', '17': 'seventeen',
+    '18': 'eighteen', '19': 'nineteen', '20': 'twenty', '25': 'twenty five',
+    '30': 'thirty', '40': 'forty', '50': 'fifty', '60': 'sixty',
+    '70': 'seventy', '80': 'eighty', '90': 'ninety', '100': 'hundred',
+    '1000': 'thousand', '1st': 'first', '2nd': 'second', '3rd': 'third',
+    '4th': 'fourth', '5th': 'fifth', '6th': 'sixth', '7th': 'seventh',
+    '8th': 'eighth', '9th': 'ninth', '10th': 'tenth',
+}
+def tokenize(text, version=2):
+    """Split an input text into pieces. This is just a split; no embedding math yet.
+
+    The tokenizer changed by adding statements only, so each version replays a
+    prefix of the current ones. Version 1 is the original (through y'all
+    expansion and token extraction); version 2 adds the digit and ordinal map
+    (years -> "year", cardinals and ordinals spelled out, leftover bare
+    numerals dropped).
+    """
     text = text.lower()
     text = re.sub(r"https?://\S+|www\.\S+|pic\.twitter\.com/\S+", " ", text)
     text = re.sub(r"[#@]", " ", text)
     text = text.replace('\u2018', "'").replace('\u2019', "'")
     text = re.sub(r"n't\b", " n't", text)
     text = re.sub(r"'(m|re|ll|ve|d|s)\b", r" '\1", text)
-    text = re.sub(r"\by'all(?:'?s)?\b", "you all", text)
-    return re.findall(r"n't|'(?:m|re|ll|ve|d|s)\b|\w+(?:'\w+)*", text)
+    text = re.sub(r"\by'all('?s)?\b", "you all", text)
+    if version >= 2:
+        text = re.sub(r"\b(19|20)\d{2}\b", "year", text)
+        text = re.sub(r"\b\d+(st|nd|rd|th)?\b",
+                      lambda m: DIGIT_WORDS.get(m.group(), ""), text)
+    tokens = re.findall(r"n't|'(?:m|re|ll|ve|d|s)\b|\w+(?:'\w+)*", text)
+    if version >= 2:
+        return [t for t in tokens if not t.isdigit()]
+    return tokens
 
 
-def to_token_ids(texts: list, index_for_token: dict[str, int], unknown_id=1):
+def to_token_ids(texts: list, index_for_token: dict[str, int], unknown_id=1,
+                 tokenizer_version=2):
     result, tokens_total, tokens_missed, missed_tokens = [], 0, 0, Counter()
     for text in texts:
-        tokens = tokenize(text)
+        tokens = tokenize(text, tokenizer_version)
         row = []
         for token in tokens:
             tokens_total += 1
@@ -189,10 +216,10 @@ def main(config):
     describe(splits)
 
     training_texts, training_labels = splits['train']
-    training_token_ids = to_token_ids(training_texts, index_for_token)
+    training_token_ids = to_token_ids(training_texts, index_for_token, tokenizer_version=config["tokenizer_version"])
 
     validation_texts, validation_labels = splits['validation']
-    validation_token_ids = to_token_ids(validation_texts, index_for_token)
+    validation_token_ids = to_token_ids(validation_texts, index_for_token, tokenizer_version=config["tokenizer_version"])
 
     model = BiLSTM(embeddings, config)
     optimizer = torch.optim.Adam(model.parameters(), lr=config['lr'])
@@ -251,7 +278,7 @@ def main(config):
     print('done training!')
 
     test_texts, test_labels = splits['test']
-    test_token_ids = to_token_ids(test_texts, index_for_token)
+    test_token_ids = to_token_ids(test_texts, index_for_token, tokenizer_version=config["tokenizer_version"])
     model.load_state_dict(torch.load(model_path), strict=False)
     test_predicted, test_actual, test_loss = (
         predict(model, test_token_ids, test_labels, config, loss_fn))
@@ -323,6 +350,8 @@ if __name__ == '__main__':
     parser.add_argument('--lr', type=float, default=1e-3)
     parser.add_argument('--patience', type=int, default=5,
                         help='stop after this many epochs with no validation gain')
+    parser.add_argument('--tokenizer-version', type=int, default=2,
+                        help='1 = original tokenizer; 2 = adds the digit/ordinal map')
     parser.add_argument('--glove', default=os.environ.get('GLOVE_PATH', 'glove.6B.300d.txt'),
                         help='path to the raw GloVe vectors file')
     parser.add_argument('--embed-cache', default='glove_embed.npz',
