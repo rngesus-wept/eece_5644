@@ -315,11 +315,11 @@ hidden 256         & 0.4977 $\pm$ 0.0021 & 0.6184 $\pm$ 0.0021 & 0.5132 $\pm$ 0.
 
 Batch size, learning rate, and dropout proportion all have values that improve
 our mean test Jaccard by at least one paired standard error above our default,
-though none of them do better than ~2 standard errors. Learning rate is the only
-hyperparameter that shows a falloff at both sides of our testing ranges, so it
-is only for this hyperparameter that we established a reasonable range of values
--- somewhere above \(1 \times 10^{-3}\) and below \(1 \times 10^{-2}\). The
-behavior on dropout proportion is somewhat similar, though we don't go far
+though none of them do better than $\sim$2 standard errors. Learning rate is the
+only hyperparameter that shows a falloff at both sides of our testing ranges, so
+it is only for this hyperparameter that we established a reasonable range of
+values -- somewhere above \(1 \times 10^{-3}\) and below \(1 \times 10^{-2}\).
+The behavior on dropout proportion is somewhat similar, though we don't go far
 enough to pick a value that is actually deletrious. The benefit to test Jaccard
 peaks at 0.4, holds at 0.5, and falls off by 0.6.
 
@@ -475,29 +475,115 @@ Tw-GloVe, two layers   & 0.5161 $\pm$ 0.0019 & 0.6375 $\pm$ 0.0017 & 0.5312 $\pm
 \end{table}
 
 Under Wikipedia-GloVe, the second layer doesn't help. Under the Twitter table,
-however, it is worth about 2.6 paired standard errors (+0.0083). This gain is
-concentrated in an improvement on the most common classes: micro F1 improves by
-+0.0056, while macro F1 is flat to slightly negative. Our interpretation is that
-the value of adding an extra layer is contingent on coverage from the embedding
-library. The second BiLSTM has little to add when sufficiently many input
-features are out-of-domain, but can contribute measurably if they are in-corpus,
-being worth +0.0165 in test Jaccard between the two two-layer runs.
+however, it is worth about 2.6 paired standard errors (+0.0083). This gain from
+an increase in precision on most classes, while recall simultaneously falls.
+This means that we've removed both true and false positives, but more of the
+latter than the former. Micro F1 therefore improves by +0.0056 because it pools
+all eleven classes' decisions and counts every removed false positive, however
+rare its class.
 
-The two-layer cells do not enter the configuration ladder, and we did not
-fold a second layer into the single-factor sweeps: at roughly 2.6 paired
-standard errors on one configuration, the depth effect sits in the same
-evidence class as the batch-16 and hidden-256 adjustments -- promising, but
-nowhere near the roughly 13 paired standard errors of the class-weighting
-effect, the only change we adopt on first evidence. It also shares a table
-with three other nominal positives in the 2.6--3.7 range on the same eight
-seeds, and adopting each as it appears would select on seed noise. So when we
-drew up the fresh-seed replication of the combination, we included a two-layer
-arm alongside the unweighted loss: the depth question, and whether it survives
-the regime the champion actually uses, is answered by the same out-of-sample
-machinery rather than by adoption on selection seeds. Until that replication
-reports, a second layer is a candidate refinement, not a champion: the best
-two-layer cell here (0.5161) trails the single-layer sweep's best (0.5171)
-and sits far below the unweighted configurations that follow.
+However, recall drops in nine of the elevent classes, and it is heaviest in the
+least common ones. This indicates that true positives were sacrificed in greater
+proportion for those emotions. As a result, macro F1, which weighs each class
+equally, is slightly negative from the addition of a second layer. This theme of
+balancing outright correctness against proper detection on rare classes is one
+we've already seen with class-based loss reweighting.
+
+\begin{table}[htb]
+ \centering
+ \scalebox{0.9}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Emotion & frequency & \(\Delta\) precision & \(\Delta\) recall & \(\Delta\) F1 & wins \\
+ \midrule
+joy          & 1442 & $-$0.0005 $\pm$ 0.0092 & +0.0022 $\pm$ 0.0102 & +0.0011 $\pm$ 0.0026 &  6/8 \\
+optimism     & 1143 & +0.0033 $\pm$ 0.0076 & $-$0.0133 $\pm$ 0.0133 & $-$0.0043 $\pm$ 0.0044 &  1/8 \\
+anger        & 1101 & +0.0175 $\pm$ 0.0133 & $-$0.0131 $\pm$ 0.0182 & +0.0044 $\pm$ 0.0018 &  7/8 \\
+disgust      & 1099 & +0.0021 $\pm$ 0.0120 & $-$0.0152 $\pm$ 0.0196 & $-$0.0052 $\pm$ 0.0038 &  2/8 \\
+sadness      &  960 & +0.0237 $\pm$ 0.0170 & $-$0.0406 $\pm$ 0.0241 & $-$0.0081 $\pm$ 0.0032 &  1/8 \\
+love         &  516 & +0.0234 $\pm$ 0.0134 & $-$0.0526 $\pm$ 0.0311 & $-$0.0046 $\pm$ 0.0067 &  3/8 \\
+fear         &  485 & +0.0142 $\pm$ 0.0288 & +0.0139 $\pm$ 0.0230 & +0.0164 $\pm$ 0.0081 &  6/8 \\
+anticipation &  425 & +0.0188 $\pm$ 0.0079 & $-$0.0468 $\pm$ 0.0244 & $-$0.0055 $\pm$ 0.0074 &  3/8 \\
+pessimism    &  375 & +0.0085 $\pm$ 0.0105 & $-$0.0473 $\pm$ 0.0346 & $-$0.0081 $\pm$ 0.0147 &  5/8 \\
+surprise     &  170 & +0.0094 $\pm$ 0.0060 & $-$0.0346 $\pm$ 0.0326 & $-$0.0037 $\pm$ 0.0099 &  3/8 \\
+trust        &  153 & +0.0095 $\pm$ 0.0071 & $-$0.0621 $\pm$ 0.0344 & $-$0.0026 $\pm$ 0.0076 &  4/8 \\
+\bottomrule
+\end{tabular}}
+\caption{\small Average per-class differences between the one- and two-layer
+  Twitter-GloVe runs. Wins are the proportion of seeds where the two-layer model
+  gets an increase in F1.}
+\label{tab:twolayer_perclass}
+\end{table}
+
+In any case, our interpretation of what we're seeing is that the value of adding
+an extra layer is contingent on coverage from the embedding library. The second
+BiLSTM has little to add when sufficiently many input features are
+out-of-domain, but can contribute measurably if they are in-corpus, being worth
++0.0165 in test Jaccard between the two two-layer runs.
+
+We did not do any further experimentation to check two-layer performance during
+single-hyperparameter sweeps. However, we will incorporate it into our ending
+check of joint performance of all the positive single tunings.
+
+\subsubsection{Removing Class-Based Loss Reweighting}
+
+Up to this point all runs have used class-based loss weighting to make training
+more sensitive to performance on the least common classes. This was based on the
+assumption that more heavily penalizing misses on rare emotions, at the cost of
+some false positives, yields a better classifier. Since we are increasing our
+risk of false positives, we expect recall to go up and precision to go down. So
+here, we do a run against Twitter-GloVe and our default hyperparameters
+(including using only one layer of BiLSTM) and see what removing that mechanism
+does (so that our loss function is just plain binary cross-entropy).
+
+\begin{table}[htb]
+  \centering
+  \scalebox{0.9}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Metric & weighted & unweighted & \(\Delta\) & paired SEM & wins \\
+\midrule
+test Jaccard & 0.5078 $\pm$ 0.0028 & 0.5542 $\pm$ 0.0011 & +0.0463 & 0.0036 & 8/8 \\
+micro F1     & 0.6319 $\pm$ 0.0020 & 0.6714 $\pm$ 0.0011 & +0.0395 & 0.0027 & 8/8 \\
+macro F1     & 0.5330 $\pm$ 0.0023 & 0.5166 $\pm$ 0.0036 & $-$0.0165 & 0.0046 & 1/8 \\
+\bottomrule
+\end{tabular}}
+\caption{\small Change in statistics due to use of per-class loss reweighting.}
+\label{tab:reweight}
+\end{table}
+
+Removing the weights actually produces the largest positive effect we've
+measured: +0.0463 in test Jaccard ($\sim$13 standard errors). Micro F1 moves the same
+way (+0.0395). Macro F1 falls, which we expected. The per-emotion view in
+Table~\ref{tab:peremotion} demonstrates the effect on each class.
+
+\begin{table}[htb]
+  \centering
+  \scalebox{0.8}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Emotion & freq & weight & prec.\ (w) & prec.\ (u) & recall (w) & recall (u) & F1 (w) & F1 (u) \\
+\midrule
+joy          & 1442 &  1.76 & \highlight[green]{0.8301} & \highlight[white]{0.7951} & \highlight[white]{0.7825} & \highlight[green]{0.8420} & \highlight[white]{0.8045} & \highlight[green]{0.8178} \\
+optimism     & 1143 &  2.45 & \highlight[green]{0.6611} & \highlight[white]{0.6592} & \highlight[white]{0.7266} & \highlight[green]{0.7637} & \highlight[white]{0.6911} & \highlight[green]{0.7065} \\
+anger        & 1101 &  1.69 & \highlight[white]{0.6977} & \highlight[green]{0.7194} & \highlight[white]{0.7902} & \highlight[green]{0.7910} & \highlight[white]{0.7402} & \highlight[green]{0.7526} \\
+disgust      & 1099 &  1.63 & \highlight[white]{0.6657} & \highlight[green]{0.6671} & \highlight[white]{0.7723} & \highlight[green]{0.7962} & \highlight[white]{0.7142} & \highlight[green]{0.7248} \\
+sadness      &  960 &  2.41 & \highlight[white]{0.6099} & \highlight[green]{0.6495} & \highlight[white]{0.6607} & \highlight[green]{0.6676} & \highlight[white]{0.6308} & \highlight[green]{0.6510} \\
+love         &  516 &  8.77 & \highlight[white]{0.5125} & \highlight[green]{0.6007} & \highlight[green]{0.7163} & \highlight[white]{0.6000} & \highlight[white]{0.5946} & \highlight[green]{0.5975} \\
+fear         &  485 &  4.51 & \highlight[white]{0.6315} & \highlight[green]{0.7106} & \highlight[green]{0.6894} & \highlight[white]{0.6371} & \highlight[white]{0.6541} & \highlight[green]{0.6683} \\
+anticipation &  425 &  5.99 & \highlight[white]{0.2642} & \highlight[green]{0.3437} & \highlight[green]{0.3712} & \highlight[white]{0.1997} & \highlight[green]{0.3064} & \highlight[white]{0.2446} \\
+pessimism    &  375 &  7.60 & \highlight[white]{0.2923} & \highlight[green]{0.4076} & \highlight[green]{0.4417} & \highlight[white]{0.2537} & \highlight[green]{0.3470} & \highlight[white]{0.3035} \\
+surprise     &  170 & 17.94 & \highlight[white]{0.1726} & \highlight[green]{0.4627} & \highlight[green]{0.2816} & \highlight[white]{0.0574} & \highlight[green]{0.2105} & \highlight[white]{0.1003} \\
+trust        &  153 & 18.15 & \highlight[white]{0.1196} & \highlight[green]{0.3151} & \highlight[green]{0.3194} & \highlight[white]{0.0743} & \highlight[green]{0.1701} & \highlight[white]{0.1155} \\
+\bottomrule
+\end{tabular}}
+\caption{\small Per-emotion precision, recall, and F1 under both (w)eighted and
+  (u)nweighted regimes. The bigger number in each pair is highlighted. Weight is
+  the positive-class weight used for losses against that class in training
+  (mirrored from Table~\ref{tab:posweights}).}
+\label{tab:peremotion}
+\end{table}
+
 
 \subsubsection{AI Usage Disclosure}
 
