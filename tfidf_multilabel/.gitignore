@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Downloaded by scripts/fetch_standin.py.
+data/
+.venv/
+
+# SemEval data lives only in the team repo (prepare_data.py); never copy or commit it here.
+semeval2018_task1/
+*.arrow

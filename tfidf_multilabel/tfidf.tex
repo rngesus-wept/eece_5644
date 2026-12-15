@@ -1,0 +1,177 @@
+%% tfidf.tex: TF-IDF section. In main.tex: \input{tfidf_multilabel/tfidf}
+%% Figure paths are relative to the top of the repo. The three references are in tfidf_refs.bib.
+\section{TF-IDF Baselines}
+
+Before moving to neural models, we wanted to know how far simple word and
+character statistics can go on this task. This section covers naive Bayes,
+logistic regression and a nearest centroid classifier on TF-IDF features, and a
+final model that combines several classifiers.
+
+\subsection{Features}
+
+TF-IDF represents a tweet by the terms it contains. A term gets a high weight if
+it appears in that tweet but in few other tweets. We use
+\((1 + \log \mathrm{tf}) \times \mathrm{idf}\) and scale each tweet vector to
+length one. All text is lowercased, and terms that appear in fewer than two
+training tweets are dropped.
+
+We compared four feature sets:
+\begin{enumerate}
+\item Raw counts of single words (7,183 terms).
+\item TF-IDF on the same single words.
+\item TF-IDF on single words and word pairs (23,592 terms).
+\item The third set plus character sequences of length 2 to 5 (95,407 terms).
+\end{enumerate}
+
+The first two share a vocabulary, so comparing them shows the effect of the
+weighting alone. The character sequences matter for tweets because the standard
+word tokenizer drops emoji and the \# symbol, while the character features keep
+both.
+
+\subsection{Models}
+
+A tweet can have several emotions, so we train one yes or no classifier per
+emotion, giving 11 classifiers per model. We used
+scikit-learn~\citep{pedregosa2011sklearn} for the following.
+
+Multinomial naive Bayes models how much weight each term gets in tweets with and
+without the emotion. Bernoulli naive Bayes only looks at whether a term is
+present. Logistic regression learns a weight per term, and we balance the class
+weights so that rare emotions are not ignored. The nearest centroid model
+averages the training tweets of each emotion and scores a new tweet by its
+cosine similarity to that average.
+
+As a floor, we also include a constant baseline that predicts the same set of
+emotions for every tweet. The best set on validation was anger, disgust, joy,
+optimism and sadness.
+
+\subsection{Combined Model}
+
+Our final model combines several classifiers. It uses the fourth feature set,
+but with a word tokenizer built for tweets. This tokenizer keeps emoji, hashtags
+and repeated punctuation, shortens stretched words such as ``sooooo'', and marks
+the words that follow a negation. The result is 100,324 terms.
+
+For each emotion we train four classifiers: logistic regression, multinomial
+naive Bayes, Bernoulli naive Bayes, and a logistic regression whose inputs are
+scaled by naive Bayes log-count ratios, similar to~\citet{wang2012baselines}. A
+second logistic regression per emotion then takes all 44 scores as input, four
+for each of the 11 emotions, so it can learn links between emotions such as
+anger and disgust. We train this second stage on scores from five-fold
+cross-validation, so every training tweet is scored by models that did not see
+it.
+
+The last step turns the 11 probabilities into a set of emotions. Instead of
+using a threshold, the model goes through all 2,048 possible sets and picks the
+one with the highest expected Jaccard. Sets that are common in the training data
+get slightly more weight.
+
+\subsection{Training and Selection}
+
+All models are fit on the training split only. We chose the feature set, the
+smoothing or regularization strength and the decision threshold on the
+validation split, then scored each final model on the test split. For the single
+models, our main results use one threshold shared by all 11 emotions, chosen to
+maximize validation Jaccard. We also tried a separate threshold per emotion,
+chosen to maximize that emotion's validation F1.
+
+We designed the combined model after scoring the single models, using only
+validation scores and cross-validation on the training split to compare
+versions. Its settings were fixed before we scored it on the test split, once.
+
+We report 95\% bootstrap intervals from 2,000 resamples of the test tweets.
+Models are compared with paired permutation tests and a Holm
+correction~\citep{holm1979}.
+
+\subsection{Results}
+
+\begin{table}[htb]
+  \centering
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Model & Jaccard & Micro F1 & Macro F1 \\
+    \midrule
+    Combined model          & \textbf{0.565} [0.554, 0.576] & \textbf{0.666} [0.656, 0.675] & 0.507 [0.496, 0.518] \\
+    Multinomial naive Bayes & 0.509 [0.500, 0.519] & 0.628 [0.619, 0.637] & 0.453 [0.442, 0.463] \\
+    Logistic regression     & 0.501 [0.490, 0.510] & 0.628 [0.618, 0.637] & \textbf{0.519} [0.508, 0.530] \\
+    Bernoulli naive Bayes   & 0.498 [0.489, 0.507] & 0.624 [0.616, 0.633] & 0.496 [0.486, 0.507] \\
+    Constant baseline       & 0.320 [0.315, 0.326] & 0.476 [0.469, 0.482] & 0.236 [0.233, 0.239] \\
+    Nearest centroid        & 0.230 [0.223, 0.236] & 0.372 [0.367, 0.377] & 0.345 [0.340, 0.350] \\
+    \bottomrule
+  \end{tabular}
+  \caption{TF-IDF test results. The single models use one shared threshold.
+    Brackets show 95\% bootstrap intervals.}
+  \label{tab:tfidf-results}
+\end{table}
+
+Table~\ref{tab:tfidf-results} shows the test results. The combined model is the
+best in this group on Jaccard and micro F1. Its Jaccard is 0.056 higher than
+that of multinomial naive Bayes, the best single model (95\% interval 0.047 to
+0.064, adjusted \(p = 0.002\)). On macro F1, which counts every emotion equally,
+it scores 0.507 against 0.519 for logistic regression, a difference that is not
+significant after correction (adjusted \(p = 0.08\)).
+
+Each step of the combined model helped on validation. The best single model had
+a Jaccard of 0.515 with the original features and 0.541 with the new tokenizer
+and the log-count ratios. Averaging the four classifiers gave 0.553, and the
+second stage gave 0.571. Those scores use a threshold chosen on validation. With
+a threshold chosen by cross-validation on the training split, the second stage
+scored 0.563, and picking the set with the highest expected Jaccard raised that
+to 0.576.
+
+Among the single models, multinomial naive Bayes has the highest Jaccard, but
+its lead over logistic regression is small and not statistically significant
+(difference 0.008, adjusted \(p = 0.11\)). Logistic regression is better on
+macro F1, ahead of multinomial naive Bayes by 0.066 and Bernoulli naive Bayes by
+0.023 (adjusted \(p = 0.003\) for both).
+
+The nearest centroid model scored below the constant baseline on Jaccard. It
+predicts far too many emotions. For example, it labels 2,460 of the 3,259 test
+tweets as fear when only 485 are.
+
+For the single models, the features mattered more than the weighting. On
+validation, switching from counts to TF-IDF changed the best Jaccard by less
+than 0.01 for every model. Adding character sequences raised it by 0.03 to 0.04
+for naive Bayes and logistic regression. We cannot say how much of that gain
+comes from emoji and hashtags and how much from things like misspellings and
+word endings, because we did not test those separately.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=0.85\linewidth]{tfidf_multilabel/results/semeval_ec/combined_per_emotion_f1.png}
+  \caption{Test F1 per emotion for the TF-IDF models.}
+  \label{fig:tfidf-per-emotion}
+\end{figure}
+
+Performance varies a lot by emotion (Figure~\ref{fig:tfidf-per-emotion}). The
+combined model reaches an F1 of 0.82 on joy, 0.74 on anger and 0.71 on fear, but
+only 0.20 on anticipation, 0.14 on surprise and 0.04 on trust. Surprise and
+trust each appear in only about 5\% of tweets, so there are few examples to
+learn from. The combined model rarely predicts them, assigning surprise to 26 of
+the 3,259 test tweets and trust to 15. Logistic regression does better on both
+(0.19 and 0.17), which helps explain its slightly higher macro F1.
+
+For the single models, separate thresholds per emotion did not fix this. They
+raised macro F1 for multinomial naive Bayes from 0.453 to 0.495, but lowered its
+Jaccard from 0.509 to 0.471. For logistic regression, macro F1 stayed about the
+same (0.519 and 0.518) and Jaccard fell from 0.501 to 0.488.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=0.75\linewidth]{tfidf_multilabel/results/semeval_ec/learning_curve.png}
+  \caption{Test Jaccard of the single models by number of training tweets.}
+  \label{fig:tfidf-learning-curve}
+\end{figure}
+
+More labeled data would probably still help
+(Figure~\ref{fig:tfidf-learning-curve}). Going from 2,051 to 6,838 training
+tweets raised test Jaccard from 0.457 to 0.501 for logistic regression and from
+0.475 to 0.509 for multinomial naive Bayes, and neither curve has flattened. We
+did not run this test on the combined model.
+
+\subsection{Limitations}
+
+The intervals reflect which tweets are in the test set, not how results would
+change with a different training set. These models also ignore most word order,
+so they have little way to handle negation or sarcasm beyond short phrases.

@@ -1,0 +1,216 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black}
+
+\title{Multi-Label Emotion Classification on SemEval 2018\
+\large Notebook Workflow, Hyperparameter Search, and Results}
+\author{}
+\date{December 13, 2026}
+
+\begin{document}
+\maketitle
+
+\section{Methodology}
+This work studies multi-label emotion classification for English tweets from SemEval 2018 Task 1, predicting anger, anticipation, disgust, fear, joy, love, optimism, pessimism, sadness, surprise, and trust. The Kaggle notebook loaded 6,838 training, 886 validation, and 3,259 test examples, inspected label frequencies, tokenized tweets with the RoBERTa tokenizer to a maximum of 128 tokens, and represented the eleven Boolean labels as multi-hot targets. It fine-tuned a pretrained \texttt{roberta-base} encoder with a new eleven-output classification head, first training a baseline for five epochs with batch size 16, learning rate $2\times10^{-5}$, and weight decay 0.01. Validation Jaccard, Micro F1, and Macro F1 were monitored; decision thresholds were selected using validation predictions, and the test split was reserved for the final baseline-versus-tuned comparison. The project evaluates overall performance and per-emotion F1 because label frequencies are imbalanced and the primary Jaccard score can hide weaknesses on rarer emotions.
+
+Figure~\ref{fig:flow} summarizes the notebook workflow. Threshold selection is performed using validation predictions, while the test split is reserved for the final baseline-versus-tuned comparison.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=7mm and 12mm,
+  process/.style={rectangle, rounded corners=2pt, draw=blue!55!black, fill=blue!5,
+    align=center, text width=5.4cm, minimum height=8mm, font=\small},
+  decision/.style={diamond, aspect=2.2, draw=orange!70!black, fill=orange!10,
+    align=center, text width=3.8cm, inner sep=1pt, font=\small},
+  result/.style={rectangle, rounded corners=2pt, draw=green!50!black, fill=green!7,
+    align=center, text width=5.4cm, minimum height=8mm, font=\small},
+  arrow/.style={-{Latex[length=2mm]}, thick, draw=gray!75}
+]
+\node[process] (data) {Load SemEval splits\\6,838 train / 886 validation / 3,259 test};
+\node[process, below=of data] (prepare) {Inspect label frequencies; tokenize tweets\\RoBERTa tokenizer, maximum length 128};
+\node[process, below=of prepare] (base) {Train baseline RoBERTa multi-label classifier\\Evaluate metrics by epoch};
+\node[process, below=of base] (threshold) {Select baseline global threshold\\using validation predictions (0.40)};
+\node[process, below=of threshold] (search) {Run Optuna search: 10 trials\\maximize validation Jaccard at threshold 0.5};
+\node[decision, below=of search] (prune) {Trial promising?};
+\node[process, right=18mm of prune, text width=3.5cm] (pruned) {Prune trial early};
+\node[process, below=of prune] (best) {Choose best completed trial\\Trial 4; validation Jaccard 0.6068};
+\node[process, below=of best] (retrain) {Retrain with selected hyperparameters\\select validation threshold (0.35)};
+\node[result, below=of retrain] (test) {Evaluate baseline and tuned models on test split\\Compare aggregate and per-emotion metrics};
+\draw[arrow] (data) -- (prepare);
+\draw[arrow] (prepare) -- (base);
+\draw[arrow] (base) -- (threshold);
+\draw[arrow] (threshold) -- (search);
+\draw[arrow] (search) -- (prune);
+\draw[arrow] (prune) -- node[right, font=\scriptsize]{yes} (best);
+\draw[arrow] (prune) -- node[above, font=\scriptsize]{no} (pruned);
+\draw[arrow] (pruned.north) |- (search.east);
+\draw[arrow] (best) -- (retrain);
+\draw[arrow] (retrain) -- (test);
+\end{tikzpicture}
+\caption{Training and evaluation flow used in the notebook.}
+\label{fig:flow}
+\end{figure}
+
+\section{Hyperparameter tuning}
+Optuna searched ten trials and maximized validation Jaccard calculated at a fixed threshold of 0.5. The search varied:
+\begin{itemize}[nosep]
+  \item learning rate from $10^{-5}$ to $5\times10^{-5}$ on a logarithmic scale;
+  \item training batch size between 16 and 32;
+  \item epoch count from 3 to 6;
+  \item weight decay from 0 to 0.1; and
+  \item integer warmup steps from zero up to 20\% of the estimated training steps.
+\end{itemize}
+
+Six trials completed and four were pruned by Optuna because their intermediate validation results were not competitive. Pruned trials were stopped by the search strategy; they were not evidence that the notebook or dataset had failed. Trial 4 was the best completed trial.
+
+\begin{table}[ht]
+\centering
+\caption{Best hyperparameters found in the ten-trial search.}
+\begin{tabular}{lr}
+\toprule
+Hyperparameter & Selected value \\
+\midrule
+Learning rate & $4.9854\times10^{-5}$ \\
+Training batch size & 32 \\
+Epochs & 6 \\
+Weight decay & 0.0800 \\
+Warmup steps & 112 \\
+Best trial validation Jaccard at threshold 0.5 & 0.6068 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The selected configuration was then retrained. Its decision threshold was chosen on validation data and was 0.35. For comparison, the baseline validation-selected threshold was 0.40. Test data was evaluated with these thresholds after model fitting and threshold selection.
+
+\section{Results}
+The baseline's validation metrics at the default threshold of 0.5 were Jaccard 0.6006, Micro F1 0.7130, and Macro F1 0.5264. Selecting a global validation threshold of 0.40 increased its validation Jaccard to 0.6102. The final tuned model selected threshold 0.35 on validation data.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Aggregate validation and test metrics for the baseline and tuned models. Changes are tuned minus baseline.}
+\label{tab:overall-results}
+\begin{tabularx}{\linewidth}{l*{6}{>{\centering\arraybackslash}X}}
+\toprule
+Metric & Baseline val. & Tuned val. & Baseline test & Tuned test & Val. change & Test change \\
+\midrule
+Jaccard & 0.6102 & 0.6028 & 0.6039 & 0.6042 & $-0.0075$ & $+0.0003$ \\
+Micro F1 & 0.7222 & 0.7190 & 0.7189 & 0.7202 & $-0.0032$ & $+0.0013$ \\
+Macro F1 & 0.5439 & 0.5835 & 0.5457 & 0.5785 & $+0.0396$ & $+0.0329$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Per-emotion test F1 and positive-example support.}
+\label{tab:per-emotion-results}
+\begin{tabular}{lrrrr}
+\toprule
+Emotion & Support & Baseline F1 & Tuned F1 & Change \\
+\midrule
+Anger & 1101 & 0.794 & 0.790 & $-0.004$ \\
+Anticipation & 425 & 0.235 & 0.317 & $+0.082$ \\
+Disgust & 1099 & 0.760 & 0.762 & $+0.002$ \\
+Fear & 485 & 0.739 & 0.741 & $+0.002$ \\
+Joy & 1442 & 0.860 & 0.864 & $+0.004$ \\
+Love & 516 & 0.664 & 0.654 & $-0.009$ \\
+Optimism & 1143 & 0.759 & 0.765 & $+0.005$ \\
+Pessimism & 375 & 0.394 & 0.439 & $+0.046$ \\
+Sadness & 960 & 0.724 & 0.714 & $-0.010$ \\
+Surprise & 170 & 0.012 & 0.203 & $+0.191$ \\
+Trust & 153 & 0.061 & 0.114 & $+0.054$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The tables compare aggregate validation and test scores and show how test F1 changed for each emotion. The tuned model improved Macro F1 on test, while Jaccard changed only slightly; per-emotion gains were largest for surprise and anticipation.
+
+\section{Discussion: what worked}
+\begin{itemize}
+  \item The model learned frequent emotions well. Tuned test F1 was 0.864 for joy, 0.790 for anger, 0.762 for disgust, and 0.765 for optimism.
+  \item Hyperparameter tuning increased test Macro F1 by 0.0329. This indicates better average performance across labels, with notable gains for surprise, anticipation, pessimism, and trust.
+  \item Validation-based threshold selection improved the baseline's validation Jaccard from 0.6006 at threshold 0.5 to 0.6102 at threshold 0.40. Threshold calibration mattered to the measured result.
+  \item The comparison included both aggregate scores and per-emotion F1, making it possible to see gains and regressions that one overall score would conceal.
+\end{itemize}
+
+\section{Discussion: limitations and shortcomings}
+\begin{itemize}
+  \item The primary score barely improved on test: Jaccard changed from 0.6039 to 0.6042. This is too small to claim a meaningful overall Jaccard gain.
+  \item Macro F1 improved, but several low-frequency labels remain difficult. Tuned test F1 was 0.114 for trust and 0.203 for surprise; these labels had only 153 and 170 positive test examples, respectively.
+  \item Results varied by emotion. The tuned model slightly reduced F1 for anger, love, and sadness even as it improved most other labels.
+  \item The tuning search comprised ten trials, of which six completed and four were pruned. This is a modest search, not an exhaustive evaluation of the hyperparameter space.
+  \item Optuna optimized validation Jaccard at threshold 0.5, whereas the final tuned model used a validation-selected threshold of 0.35. This mismatch means the search objective did not exactly match the final decision rule.
+  \item No repeated-seed comparison is reported, so the stability of small metric differences is unknown.
+\end{itemize}
+
+\section{Conclusion}
+The completed notebook establishes a working RoBERTa-base pipeline, runs a ten-trial Optuna search, retrains the best configuration, selects thresholds on validation data, and compares both models on the held-out test split. The tuned model's strongest result is a Macro F1 increase from 0.5457 to 0.5785, supported by improvements in several less frequent emotions. Its main limitation is that test Jaccard is essentially unchanged at 0.6042 versus 0.6039 for baseline. The outcome is a modest, label-balance improvement rather than a clear improvement in the primary overall metric.
+
+\begin{thebibliography}{99}
+
+\bibitem{mohammad2018semeval}
+Saif Mohammad, Felipe Bravo-Marquez, Mohammad Salameh, and Svetlana Kiritchenko.
+\newblock SemEval-2018 Task 1: Affect in Tweets.
+\newblock In \emph{Proceedings of the 12th International Workshop on Semantic Evaluation}, pages 1--17, 2018.
+\newblock \url{https://aclanthology.org/S18-1001/}. DOI: \url{https://doi.org/10.18653/v1/S18-1001}.
+
+\bibitem{semeval2018data}
+SemEval-2018 Task 1 organizers.
+\newblock SemEval-2018 Task 1: Affect in Tweets (AIT-2018), competition and dataset page.
+\newblock \url{https://competitions.codalab.org/competitions/17751}.
+
+\bibitem{liu2019roberta}
+Yinhan Liu, Myle Ott, Naman Goyal, Jingfei Du, Mandar Joshi, Danqi Chen, Omer Levy, Mike Lewis, Luke Zettlemoyer, and Veselin Stoyanov.
+\newblock RoBERTa: A Robustly Optimized BERT Pretraining Approach.
+\newblock \emph{arXiv preprint arXiv:1907.11692}, 2019.
+\newblock \url{https://arxiv.org/abs/1907.11692}.
+
+\bibitem{hfauto}
+Hugging Face.
+\newblock Transformers documentation: Auto Classes, including \texttt{AutoTokenizer} and \texttt{AutoModelForSequenceClassification}.
+\newblock \url{https://huggingface.co/docs/transformers/en/model_doc/auto} (accessed December 13, 2026).
+
+\bibitem{hftrainer}
+Hugging Face.
+\newblock Transformers documentation: Trainer and TrainingArguments.
+\newblock \url{https://huggingface.co/docs/transformers/en/main_classes/trainer} (accessed December 13, 2026).
+
+\bibitem{hfhpo}
+Hugging Face.
+\newblock Transformers documentation: Hyperparameter search with Trainer and Optuna.
+\newblock \url{https://huggingface.co/docs/transformers/en/hpo_train} (accessed December 13, 2026).
+
+\bibitem{hfdatasets}
+Hugging Face.
+\newblock Datasets documentation: Loading datasets from local files and saved datasets.
+\newblock \url{https://huggingface.co/docs/datasets/loading} (accessed December 13, 2026).
+
+\bibitem{cardiffmodel}
+Cardiff NLP.
+\newblock \texttt{cardiffnlp/roberta-base-tweet-topic-multi-all}: RoBERTa-base model card for multi-label tweet-topic classification.
+\newblock Related model resource; the notebook described in this report fine-tuned \texttt{roberta-base} for emotion classification.
+\newblock \url{https://huggingface.co/cardiffnlp/roberta-base-tweet-topic-multi-all} (accessed December 13, 2026).
+
+\bibitem{youtubevideo}
+\emph{Build a Text Classification Model in 5 Hours | Hugging Face from Scratch} [Video].
+\newblock YouTube. \url{https://www.youtube.com/watch?v=XNDY7jtihok} (accessed December 13, 2026).
+
+\end{thebibliography}
+
+\end{document}

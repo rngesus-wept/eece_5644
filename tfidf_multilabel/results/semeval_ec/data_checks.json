@@ -1,0 +1,105 @@
+{
+  "rows": {
+    "train": 6838,
+    "validation": 886,
+    "test": 3259
+  },
+  "neutral": {
+    "train": 204,
+    "validation": 14,
+    "test": 75
+  },
+  "mean_emotions_per_tweet": {
+    "train": 2.347,
+    "validation": 2.439,
+    "test": 2.415
+  },
+  "emotion_share": {
+    "train": {
+      "anger": 0.372,
+      "anticipation": 0.143,
+      "disgust": 0.3805,
+      "fear": 0.1816,
+      "joy": 0.3622,
+      "love": 0.1024,
+      "optimism": 0.2901,
+      "pessimism": 0.1163,
+      "sadness": 0.2937,
+      "surprise": 0.0528,
+      "trust": 0.0522
+    },
+    "validation": {
+      "anger": 0.3555,
+      "anticipation": 0.14,
+      "disgust": 0.36,
+      "fear": 0.1366,
+      "joy": 0.4515,
+      "love": 0.149,
+      "optimism": 0.3465,
+      "pessimism": 0.1129,
+      "sadness": 0.2991,
+      "surprise": 0.0395,
+      "trust": 0.0485
+    },
+    "test": {
+      "anger": 0.3378,
+      "anticipation": 0.1304,
+      "disgust": 0.3372,
+      "fear": 0.1488,
+      "joy": 0.4425,
+      "love": 0.1583,
+      "optimism": 0.3507,
+      "pessimism": 0.1151,
+      "sadness": 0.2946,
+      "surprise": 0.0522,
+      "trust": 0.0469
+    }
+  },
+  "missing_or_empty_text": {
+    "train": 0,
+    "validation": 0,
+    "test": 0
+  },
+  "missing_ids": {
+    "train": 0,
+    "validation": 0,
+    "test": 0
+  },
+  "duplicate_ids_within": {
+    "train": 0,
+    "validation": 0,
+    "test": 0
+  },
+  "duplicate_text_within": {
+    "train": 0,
+    "validation": 0,
+    "test": 0
+  },
+  "duplicate_text_within_normalised": {
+    "train": 43,
+    "validation": 0,
+    "test": 0
+  },
+  "conflicting_labels_within_normalised": {
+    "train": 3,
+    "validation": 0,
+    "test": 0
+  },
+  "overlap_across_splits": {
+    "train/validation": {
+      "same_id": 0,
+      "same_text": 0,
+      "same_text_normalised": 0
+    },
+    "train/test": {
+      "same_id": 0,
+      "same_text": 0,
+      "same_text_normalised": 0
+    },
+    "validation/test": {
+      "same_id": 0,
+      "same_text": 0,
+      "same_text_normalised": 0
+    }
+  }
+}

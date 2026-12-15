@@ -1,0 +1,881 @@
+model,emotion,rank,term,score
+Multinomial NB,anger,1,word__fuming,5.617389241877447
+Multinomial NB,anger,2,char__uming,4.52994450129785
+Multinomial NB,anger,3,char__fumin,4.52994450129785
+Multinomial NB,anger,4,char__ fumi,4.1211847418224
+Multinomial NB,anger,5,word__so angry,4.080313356706084
+Multinomial NB,anger,6,char__ #rag,4.039504263507931
+Multinomial NB,anger,7,char__#rag,4.039504263507931
+Multinomial NB,anger,8,char__umin,3.987693025568932
+Multinomial NB,anger,9,char__fumi,3.98742300995937
+Multinomial NB,anger,10,word__irritation,3.89856555633237
+Multinomial NB,anger,11,word__angry,3.878284412233654
+Multinomial NB,anger,12,word__irritate,3.8758242043639193
+Multinomial NB,anger,13,char__ #fum,3.862472434177917
+Multinomial NB,anger,14,char__#fum,3.862472434177917
+Multinomial NB,anger,15,char__#rage,3.8530764430752633
+Multinomial NB,anger,16,word__irate,3.8164394515765334
+Multinomial NB,anger,17,word__me off,3.811793611586854
+Multinomial NB,anger,18,char__#fumi,3.788301296952273
+Multinomial NB,anger,19,word__annoyed,3.782458217173737
+Multinomial NB,anger,20,word__is boiling,3.7808080741645984
+Multinomial NB,anticipation,1,word__gordon,4.016298189066102
+Multinomial NB,anticipation,2,word__rock blues,3.9818270573247627
+Multinomial NB,anticipation,3,word__hill,3.967492004803441
+Multinomial NB,anticipation,4,word__at 30,3.932024635718534
+Multinomial NB,anticipation,5,word__gameface,3.8726283745874053
+Multinomial NB,anticipation,6,word__have point,3.8626432296334823
+Multinomial NB,anticipation,7,word__tree,3.8597889510973697
+Multinomial NB,anticipation,8,word__they may,3.820486050403641
+Multinomial NB,anticipation,9,word__fright night,3.764204332422887
+Multinomial NB,anticipation,10,word__bizhour,3.7380429314572847
+Multinomial NB,anticipation,11,word__cocks,3.7350967188542405
+Multinomial NB,anticipation,12,word__southpark,3.72312591820336
+Multinomial NB,anticipation,13,word__sure how,3.710503047737772
+Multinomial NB,anticipation,14,word__musical,3.7045033862353467
+Multinomial NB,anticipation,15,word__day stress,3.7033269654811303
+Multinomial NB,anticipation,16,word__moving day,3.7033269654811303
+Multinomial NB,anticipation,17,word__it moving,3.7033269654811303
+Multinomial NB,anticipation,18,word__advance,3.6934819614747667
+Multinomial NB,anticipation,19,word__dc,3.692631440457573
+Multinomial NB,anticipation,20,word__filming,3.6908207322197235
+Multinomial NB,disgust,1,word__is boiling,3.750300639056949
+Multinomial NB,disgust,2,word__is awful,3.7492575840409437
+Multinomial NB,disgust,3,word__blacks,3.7119118249109935
+Multinomial NB,disgust,4,word__people irritate,3.6942633498335056
+Multinomial NB,disgust,5,word__is terrible,3.500284561729023
+Multinomial NB,disgust,6,word__piss,3.457631990227421
+Multinomial NB,disgust,7,char__ #awf,3.4109967252995794
+Multinomial NB,disgust,8,char__#awf,3.4109967252995794
+Multinomial NB,disgust,9,char__#awfu,3.4109967252995794
+Multinomial NB,disgust,10,word__islam,3.363145860259996
+Multinomial NB,disgust,11,word__was awful,3.361832117966829
+Multinomial NB,disgust,12,word__shoes,3.3524283825524357
+Multinomial NB,disgust,13,word__displeasure,3.34620347746673
+Multinomial NB,disgust,14,word__don provoke,3.3345431486331787
+Multinomial NB,disgust,15,word__insult to,3.326623422796972
+Multinomial NB,disgust,16,word__mope,3.3107581486180244
+Multinomial NB,disgust,17,word__politics,3.2816873900783072
+Multinomial NB,disgust,18,word__riots,3.2705318164301502
+Multinomial NB,disgust,19,word__offensive,3.2430391193268804
+Multinomial NB,disgust,20,word__punch,3.2428852309816953
+Multinomial NB,fear,1,word__scared,5.310501405473001
+Multinomial NB,fear,2,word__nervous,5.0578024602155764
+Multinomial NB,fear,3,word__terrorist,4.7474529757026644
+Multinomial NB,fear,4,word__so nervous,4.730373027616494
+Multinomial NB,fear,5,char__#pani,4.7027988355029215
+Multinomial NB,fear,6,word__fearing,4.5236680219858965
+Multinomial NB,fear,7,char__#ner,4.467162577266274
+Multinomial NB,fear,8,char__ #ner,4.467162577266274
+Multinomial NB,fear,9,char__#nerv,4.449110260745153
+Multinomial NB,fear,10,word__tremor,4.448989291735577
+Multinomial NB,fear,11,char__cared,4.398683110399306
+Multinomial NB,fear,12,word__scare you,4.329094387494273
+Multinomial NB,fear,13,word__anxious,4.328578518906218
+Multinomial NB,fear,14,char__vous ,4.310675343323595
+Multinomial NB,fear,15,word__what nightmare,4.302087406119849
+Multinomial NB,fear,16,char__rvou,4.255627708572609
+Multinomial NB,fear,17,char__ervou,4.255627708572609
+Multinomial NB,fear,18,char__rvous,4.255627708572609
+Multinomial NB,fear,19,char__nervo,4.255627708572609
+Multinomial NB,fear,20,word__job interview,4.222053113971093
+Multinomial NB,joy,1,word__this amazing,5.379509804192516
+Multinomial NB,joy,2,word__broadcast by,5.352547832454176
+Multinomial NB,joy,3,word__live ly,5.352547832454176
+Multinomial NB,joy,4,word__ly broadcast,5.352547832454176
+Multinomial NB,joy,5,word__amazing live,5.352547832454176
+Multinomial NB,joy,6,word__ly,5.352547832454176
+Multinomial NB,joy,7,word__musically,5.351899341815699
+Multinomial NB,joy,8,word__lively musically,4.7350998688843955
+Multinomial NB,joy,9,word__happy birthday,4.511405705890422
+Multinomial NB,joy,10,word__broadcast,4.386532072332887
+Multinomial NB,joy,11,word__cheer up,4.334287652319249
+Multinomial NB,joy,12,char__usica,4.3319031692673455
+Multinomial NB,joy,13,char__e.ly ,4.290242435290953
+Multinomial NB,joy,14,char__ve.l,4.290242435290953
+Multinomial NB,joy,15,char__ve.ly,4.290242435290953
+Multinomial NB,joy,16,char__.ly,4.290242435290953
+Multinomial NB,joy,17,char__.ly ,4.290242435290953
+Multinomial NB,joy,18,char__ive.l,4.290242435290953
+Multinomial NB,joy,19,char__e.ly,4.290242435290953
+Multinomial NB,joy,20,word__watch this,4.286627410791828
+Multinomial NB,love,1,word__adorable,4.79815328679042
+Multinomial NB,love,2,word__me smile,4.517340208189797
+Multinomial NB,love,3,word__in love,4.433322502024373
+Multinomial NB,love,4,word__awe thanks,4.404150282379247
+Multinomial NB,love,5,word__love your,4.355673200600473
+Multinomial NB,love,6,word__love love,4.3447903148501865
+Multinomial NB,love,7,word__love that,4.3316456572918
+Multinomial NB,love,8,word__the smile,4.316081352748725
+Multinomial NB,love,9,word__bradshawjp,4.26745308203402
+Multinomial NB,love,10,word__bradshawjp sweet,4.26745308203402
+Multinomial NB,love,11,word__new song,4.214852867128508
+Multinomial NB,love,12,word__noah,4.207886294318222
+Multinomial NB,love,13,word__of love,4.190537510149996
+Multinomial NB,love,14,word__kiss,4.17774568366254
+Multinomial NB,love,15,word__love with,4.148801614764713
+Multinomial NB,love,16,word__thankyou,4.1334263423628155
+Multinomial NB,love,17,word__so cheerful,4.101384505056011
+Multinomial NB,love,18,word__this staystrong,4.100924190792751
+Multinomial NB,love,19,word__reinervshunter you,4.100924190792751
+Multinomial NB,love,20,word__got this,4.100924190792751
+Multinomial NB,optimism,1,word__of victory,4.195855902807782
+Multinomial NB,optimism,2,word__the optimism,4.186279397887809
+Multinomial NB,optimism,3,word__accept the,4.124275448914814
+Multinomial NB,optimism,4,word__challenges so,4.124275448914814
+Multinomial NB,optimism,5,word__the challenges,4.124275448914814
+Multinomial NB,optimism,6,word__will rejoice,3.937361121509534
+Multinomial NB,optimism,7,word__keep smiling,3.844978899835226
+Multinomial NB,optimism,8,word__optimism,3.840666799389833
+Multinomial NB,optimism,9,word__success,3.8143365429078635
+Multinomial NB,optimism,10,word__happiness,3.8026623154271793
+Multinomial NB,optimism,11,word__best revenge,3.78805974838353
+Multinomial NB,optimism,12,char__#opt,3.751232811731695
+Multinomial NB,optimism,13,char__ #opt,3.751232811731695
+Multinomial NB,optimism,14,char__#opti,3.751232811731695
+Multinomial NB,optimism,15,word__of everything,3.7492532409517842
+Multinomial NB,optimism,16,word__aesthetically,3.726746140155729
+Multinomial NB,optimism,17,word__aesthetically pleasing,3.726746140155729
+Multinomial NB,optimism,18,word__you may,3.7201525808224716
+Multinomial NB,optimism,19,word__grow weary,3.7197637471231513
+Multinomial NB,optimism,20,word__how you,3.710261283536333
+Multinomial NB,pessimism,1,word__is sad,4.738060435484671
+Multinomial NB,pessimism,2,word__worthless,4.366869655807816
+Multinomial NB,pessimism,3,word__it gloomy,4.286692181663621
+Multinomial NB,pessimism,4,word__dread to,4.209696826107461
+Multinomial NB,pessimism,5,word__physically,4.098084999638386
+Multinomial NB,pessimism,6,word__possess,4.037395816272802
+Multinomial NB,pessimism,7,word__reason for,4.011260039581048
+Multinomial NB,pessimism,8,word__melted very,3.9774726754651617
+Multinomial NB,pessimism,9,word__heads melted,3.9774726754651617
+Multinomial NB,pessimism,10,word__melted,3.9774726754651617
+Multinomial NB,pessimism,11,word__feeling worthless,3.917439879429141
+Multinomial NB,pessimism,12,word__worthless as,3.917439879429141
+Multinomial NB,pessimism,13,word__so gloomy,3.9145937452171804
+Multinomial NB,pessimism,14,word__the anxiety,3.907268973790366
+Multinomial NB,pessimism,15,word__too shy,3.86290539600569
+Multinomial NB,pessimism,16,word__and every,3.840414839446259
+Multinomial NB,pessimism,17,word__dull and,3.7953104157281583
+Multinomial NB,pessimism,18,word__impact,3.786347309898014
+Multinomial NB,pessimism,19,word__and people,3.7749956366855404
+Multinomial NB,pessimism,20,word__ridiculously,3.76390619727618
+Multinomial NB,sadness,1,word__depressing,5.706689713921975
+Multinomial NB,sadness,2,word__depress,4.937048756722136
+Multinomial NB,sadness,3,char__#sad,4.697510083337383
+Multinomial NB,sadness,4,char__ #sad,4.69300343391963
+Multinomial NB,sadness,5,word__mhchat,4.463599363250408
+Multinomial NB,sadness,6,char__#sadn,4.3749207388225155
+Multinomial NB,sadness,7,word__sad,4.301616993330985
+Multinomial NB,sadness,8,char__sad ,4.184301593963008
+Multinomial NB,sadness,9,char__depre,4.149093581173165
+Multinomial NB,sadness,10,char__#sad ,4.132072140020483
+Multinomial NB,sadness,11,word__my depression,4.100466892143354
+Multinomial NB,sadness,12,char__#depr,4.070896641932716
+Multinomial NB,sadness,13,char__#dep,4.070896641932716
+Multinomial NB,sadness,14,word__is depressing,4.0636397305845176
+Multinomial NB,sadness,15,char__ #dep,4.060129944564919
+Multinomial NB,sadness,16,char__epres,4.040205916044139
+Multinomial NB,sadness,17,word__miss my,3.9443467500528566
+Multinomial NB,sadness,18,char__depr,3.91294437145244
+Multinomial NB,sadness,19,word__sigh,3.9006169920811082
+Multinomial NB,sadness,20,word__is sad,3.8805330927529536
+Multinomial NB,surprise,1,word__that shocking,4.70760732518915
+Multinomial NB,surprise,2,word__was shocking,4.562033432295802
+Multinomial NB,surprise,3,word__absolutely shocking,4.352258687486433
+Multinomial NB,surprise,4,word__mcdavid,4.32737516655644
+Multinomial NB,surprise,5,word__you laugh,4.240611799365931
+Multinomial NB,surprise,6,word__well did,4.193236391433183
+Multinomial NB,surprise,7,word__surprise,4.165697641440216
+Multinomial NB,surprise,8,word__suprised,4.119074213397932
+Multinomial NB,surprise,9,word__suprised me,4.119074213397932
+Multinomial NB,surprise,10,word__that such,4.104783713060341
+Multinomial NB,surprise,11,word__beautiful quote,4.104783713060341
+Multinomial NB,surprise,12,word__noveliciouss omg,4.104783713060341
+Multinomial NB,surprise,13,word__noveliciouss,4.104783713060341
+Multinomial NB,surprise,14,word__depending,4.067801086626801
+Multinomial NB,surprise,15,word__day they,4.0288122736674925
+Multinomial NB,surprise,16,word__have seen,4.017017987304472
+Multinomial NB,surprise,17,word__of having,3.985375083473402
+Multinomial NB,surprise,18,word__might start,3.97922133385379
+Multinomial NB,surprise,19,word__was coming,3.9482475847136644
+Multinomial NB,surprise,20,word__thing was,3.9471018555585555
+Multinomial NB,trust,1,word__are always,4.48276586387305
+Multinomial NB,trust,2,word__awe miss,4.406784314459383
+Multinomial NB,trust,3,word__what lively,4.332714383059464
+Multinomial NB,trust,4,word__keep up,4.1926255730693285
+Multinomial NB,trust,5,word__your god,4.183382669296019
+Multinomial NB,trust,6,word__danmericacnn,4.132238919250856
+Multinomial NB,trust,7,word__little huff,4.132198089373421
+Multinomial NB,trust,8,word__be with,4.085367898809327
+Multinomial NB,trust,9,word__bright spot,4.084460752007448
+Multinomial NB,trust,10,word__df,4.023343438805423
+Multinomial NB,trust,11,word__joyous peaceful,4.016642515940344
+Multinomial NB,trust,12,word__peaceful,4.016642515940344
+Multinomial NB,trust,13,word__romans,3.9957910170969075
+Multinomial NB,trust,14,word__romans 12,3.9957910170969075
+Multinomial NB,trust,15,word__the songs,3.974701118463452
+Multinomial NB,trust,16,word__yourself honesty,3.9624685947774907
+Multinomial NB,trust,17,word__honesty is,3.9624685947774907
+Multinomial NB,trust,18,word__don love,3.9624685947774907
+Multinomial NB,trust,19,word__best policy,3.9624685947774907
+Multinomial NB,trust,20,word__buzzlightbeard2,3.9624685947774907
+Bernoulli NB,anger,1,word__fuming,5.993344671669478
+Bernoulli NB,anger,2,char__fumin,5.993344671669478
+Bernoulli NB,anger,3,char__uming,5.993344671669478
+Bernoulli NB,anger,4,char__#rag,5.62388329133606
+Bernoulli NB,anger,5,char__ #rag,5.62388329133606
+Bernoulli NB,anger,6,char__ #fum,5.488838143388584
+Bernoulli NB,anger,7,char__#fum,5.488838143388584
+Bernoulli NB,anger,8,char__#fumi,5.41407739729995
+Bernoulli NB,anger,9,char__#rage,5.387903700458062
+Bernoulli NB,anger,10,char__ fumi,5.150414643994381
+Bernoulli NB,anger,11,char__noy,5.0449611698988095
+Bernoulli NB,anger,12,char__nnoy,5.007246234751989
+Bernoulli NB,anger,13,char__annoy,5.007246234751989
+Bernoulli NB,anger,14,char__ 😡,4.7944008703309065
+Bernoulli NB,anger,15,char__ bitc,4.641406644395347
+Bernoulli NB,anger,16,char__😡 ,4.641406644395347
+Bernoulli NB,anger,17,char__umin,4.541505674617566
+Bernoulli NB,anger,18,char__fumi,4.526774708934898
+Bernoulli NB,anger,19,char__ #fur,4.524879333952754
+Bernoulli NB,anger,20,word__me off,4.524879333952754
+Bernoulli NB,anticipation,1,char__zho,4.840814114707722
+Bernoulli NB,anticipation,2,word__at 30,4.666943341251476
+Bernoulli NB,anticipation,3,word__bizhour,4.456824638394068
+Bernoulli NB,anticipation,4,char__izhou,4.456824638394068
+Bernoulli NB,anticipation,5,char__zhou,4.456824638394068
+Bernoulli NB,anticipation,6,char__#bizh,4.456824638394068
+Bernoulli NB,anticipation,7,char__thpar,4.456824638394068
+Bernoulli NB,anticipation,8,char__izh,4.456824638394068
+Bernoulli NB,anticipation,9,char__izho,4.456824638394068
+Bernoulli NB,anticipation,10,char__thpa,4.456824638394068
+Bernoulli NB,anticipation,11,char__gentl,4.456824638394068
+Bernoulli NB,anticipation,12,char__bizh,4.456824638394068
+Bernoulli NB,anticipation,13,char__bizho,4.456824638394068
+Bernoulli NB,anticipation,14,word__rock blues,4.456824638394068
+Bernoulli NB,anticipation,15,word__southpark,4.456824638394068
+Bernoulli NB,anticipation,16,char__ -@,4.456824638394068
+Bernoulli NB,anticipation,17,char__uthpa,4.456824638394068
+Bernoulli NB,anticipation,18,char__ intr,4.456824638394068
+Bernoulli NB,anticipation,19,char__zhour,4.456824638394068
+Bernoulli NB,anticipation,20,char__hatte,4.456824638394068
+Bernoulli NB,disgust,1,char___uk,4.488599875997979
+Bernoulli NB,disgust,2,char__disg,4.488599875997979
+Bernoulli NB,disgust,3,char___uk ,4.356921298803426
+Bernoulli NB,disgust,4,char__wtf ,4.205488614346
+Bernoulli NB,disgust,5,char__sgu,4.205488614346
+Bernoulli NB,disgust,6,char__#awfu,4.12074324652322
+Bernoulli NB,disgust,7,char__ #awf,4.12074324652322
+Bernoulli NB,disgust,8,char__#awf,4.12074324652322
+Bernoulli NB,disgust,9,char__ disg,4.1203060965170115
+Bernoulli NB,disgust,10,word__blacks,4.1203060965170115
+Bernoulli NB,disgust,11,char__disgu,4.1203060965170115
+Bernoulli NB,disgust,12,char__isgu,4.1203060965170115
+Bernoulli NB,disgust,13,char__sgust,4.1203060965170115
+Bernoulli NB,disgust,14,char__sgus,4.1203060965170115
+Bernoulli NB,disgust,15,char__#gri,4.027261433789378
+Bernoulli NB,disgust,16,char__isgus,4.027261433789378
+Bernoulli NB,disgust,17,char__ #gri,4.027261433789378
+Bernoulli NB,disgust,18,char__#grim,4.027261433789378
+Bernoulli NB,disgust,19,char__ damp,3.924746255277178
+Bernoulli NB,disgust,20,char__oters,3.924746255277178
+Bernoulli NB,fear,1,char__#pani,6.358343297451059
+Bernoulli NB,fear,2,char__cared,6.037974211709748
+Bernoulli NB,fear,3,word__scared,5.999833944954916
+Bernoulli NB,fear,4,char__orist,5.57359925894392
+Bernoulli NB,fear,5,word__terrorist,5.380706907116401
+Bernoulli NB,fear,6,char__ #ner,5.201683557437628
+Bernoulli NB,fear,7,char__#ner,5.201683557437628
+Bernoulli NB,fear,8,char__#nerv,5.180764197817055
+Bernoulli NB,fear,9,char__cary ,5.142810673315057
+Bernoulli NB,fear,10,word__nervous,5.1374450485789716
+Bernoulli NB,fear,11,word__fearing,4.946399365982856
+Bernoulli NB,fear,12,char__nxio,4.946399365982856
+Bernoulli NB,fear,13,char__feari,4.946399365982856
+Bernoulli NB,fear,14,char__anxio,4.946399365982856
+Bernoulli NB,fear,15,char__nxiou,4.946399365982856
+Bernoulli NB,fear,16,word__anxious,4.946399365982856
+Bernoulli NB,fear,17,word__panic attack,4.831829976448257
+Bernoulli NB,fear,18,char__earfu,4.702638962007166
+Bernoulli NB,fear,19,char__arful,4.702638962007166
+Bernoulli NB,fear,20,char__fearf,4.702638962007166
+Bernoulli NB,joy,1,char__usica,5.876287474410256
+Bernoulli NB,joy,2,word__this amazing,5.858866833610945
+Bernoulli NB,joy,3,word__musically,5.804798388875343
+Bernoulli NB,joy,4,char__ve.l,5.804798388875343
+Bernoulli NB,joy,5,char__e.ly ,5.804798388875343
+Bernoulli NB,joy,6,char__e.ly,5.804798388875343
+Bernoulli NB,joy,7,word__broadcast by,5.804798388875343
+Bernoulli NB,joy,8,char__ive.l,5.804798388875343
+Bernoulli NB,joy,9,word__ly broadcast,5.804798388875343
+Bernoulli NB,joy,10,word__amazing live,5.804798388875343
+Bernoulli NB,joy,11,char__.ly ,5.804798388875343
+Bernoulli NB,joy,12,char__.ly,5.804798388875343
+Bernoulli NB,joy,13,word__live ly,5.804798388875343
+Bernoulli NB,joy,14,word__ly,5.804798388875343
+Bernoulli NB,joy,15,char__ve.ly,5.804798388875343
+Bernoulli NB,joy,16,word__lively musically,5.0874192185330545
+Bernoulli NB,joy,17,char__#fun,5.010521018422881
+Bernoulli NB,joy,18,word__happy birthday,4.927354754748133
+Bernoulli NB,joy,19,char__#chee,4.883080707474787
+Bernoulli NB,joy,20,char__ratef,4.7883006822223155
+Bernoulli NB,love,1,char__#bd,5.223921403804817
+Bernoulli NB,love,2,word__me smile,5.223921403804817
+Bernoulli NB,love,3,char__ #bda,5.223921403804817
+Bernoulli NB,love,4,char__ #bd,5.223921403804817
+Bernoulli NB,love,5,char__#bday,5.223921403804817
+Bernoulli NB,love,6,char__#bda,5.223921403804817
+Bernoulli NB,love,7,char__adora,5.049639327619661
+Bernoulli NB,love,8,word__the smile,5.049639327619661
+Bernoulli NB,love,9,char__dorab,5.049639327619661
+Bernoulli NB,love,10,char__#luc,5.049639327619661
+Bernoulli NB,love,11,word__adorable,5.049639327619661
+Bernoulli NB,love,12,char__ #luc,5.049639327619661
+Bernoulli NB,love,13,word__in love,5.049639327619661
+Bernoulli NB,love,14,word__of love,5.049639327619661
+Bernoulli NB,love,15,word__princess,4.8391103349175735
+Bernoulli NB,love,16,char__#luck,4.8391103349175735
+Bernoulli NB,love,17,char__kyou ,4.8391103349175735
+Bernoulli NB,love,18,char__ppp,4.8391103349175735
+Bernoulli NB,love,19,char__#prin,4.8391103349175735
+Bernoulli NB,love,20,char__ebeau,4.8391103349175735
+Bernoulli NB,optimism,1,char__#succ,5.214307138230605
+Bernoulli NB,optimism,2,char__#fait,4.765911436263749
+Bernoulli NB,optimism,3,char__#insp,4.765911436263749
+Bernoulli NB,optimism,4,word__of victory,4.692908526055586
+Bernoulli NB,optimism,5,word__the challenges,4.614236602368723
+Bernoulli NB,optimism,6,word__accept the,4.614236602368723
+Bernoulli NB,optimism,7,word__challenges so,4.614236602368723
+Bernoulli NB,optimism,8,char__#grat,4.5289331719427235
+Bernoulli NB,optimism,9,char__#moti,4.5289331719427235
+Bernoulli NB,optimism,10,word__will rejoice,4.5289331719427235
+Bernoulli NB,optimism,11,char__ #rej,4.435767704505215
+Bernoulli NB,optimism,12,char__#rej,4.435767704505215
+Bernoulli NB,optimism,13,char__#rejo,4.435767704505215
+Bernoulli NB,optimism,14,char__ #opt,4.422089404736736
+Bernoulli NB,optimism,15,char__#opti,4.422089404736736
+Bernoulli NB,optimism,16,char__#opt,4.422089404736736
+Bernoulli NB,optimism,17,char__#posi,4.333131829025064
+Bernoulli NB,optimism,18,word__motivation,4.333131829025064
+Bernoulli NB,optimism,19,char__spira,4.333131829025064
+Bernoulli NB,optimism,20,char__mise ,4.333131829025064
+Bernoulli NB,pessimism,1,word__is sad,4.905972504018856
+Bernoulli NB,pessimism,2,char__sess ,4.69561616375608
+Bernoulli NB,pessimism,3,char__ 💔,4.69561616375608
+Bernoulli NB,pessimism,4,word__possess,4.69561616375608
+Bernoulli NB,pessimism,5,word__physically,4.69561616375608
+Bernoulli NB,pessimism,6,char__orthl,4.69561616375608
+Bernoulli NB,pessimism,7,char__rthle,4.69561616375608
+Bernoulli NB,pessimism,8,word__worthless,4.69561616375608
+Bernoulli NB,pessimism,9,word__dull and,4.429660664172949
+Bernoulli NB,pessimism,10,char__elap,4.429660664172949
+Bernoulli NB,pessimism,11,word__like can,4.429660664172949
+Bernoulli NB,pessimism,12,char__uted,4.429660664172949
+Bernoulli NB,pessimism,13,char__melte,4.429660664172949
+Bernoulli NB,pessimism,14,char__ily..,4.429660664172949
+Bernoulli NB,pessimism,15,word__moment you,4.429660664172949
+Bernoulli NB,pessimism,16,char__ impa,4.429660664172949
+Bernoulli NB,pessimism,17,char__elaps,4.429660664172949
+Bernoulli NB,pessimism,18,char__rness,4.429660664172949
+Bernoulli NB,pessimism,19,char__ttom ,4.429660664172949
+Bernoulli NB,pessimism,20,char__#brok,4.429660664172949
+Bernoulli NB,sadness,1,word__depressing,6.122134040462303
+Bernoulli NB,sadness,2,char__#sadn,5.983215419767088
+Bernoulli NB,sadness,3,char__#sad,5.439807597504908
+Bernoulli NB,sadness,4,char__ #unh,5.438494838131297
+Bernoulli NB,sadness,5,char__#unh,5.438494838131297
+Bernoulli NB,sadness,6,char__#unha,5.438494838131297
+Bernoulli NB,sadness,7,char__ #sad,5.4307173042545
+Bernoulli NB,sadness,8,word__depress,4.880756739442879
+Bernoulli NB,sadness,9,char__ :( ,4.8169426535146105
+Bernoulli NB,sadness,10,char__#sad ,4.794806387486246
+Bernoulli NB,sadness,11,char__ sad.,4.675851002114164
+Bernoulli NB,sadness,12,char__sadde,4.675851002114164
+Bernoulli NB,sadness,13,char__sad.,4.675851002114164
+Bernoulli NB,sadness,14,char__mhcha,4.597185177044704
+Bernoulli NB,sadness,15,char__mhch,4.597185177044704
+Bernoulli NB,sadness,16,char__mhc,4.597185177044704
+Bernoulli NB,sadness,17,char__hchat,4.597185177044704
+Bernoulli NB,sadness,18,char__😢 ,4.597185177044704
+Bernoulli NB,sadness,19,word__mhchat,4.597185177044704
+Bernoulli NB,sadness,20,word__sad,4.5949483150070565
+Bernoulli NB,surprise,1,char__nufa,5.292583684337441
+Bernoulli NB,surprise,2,char__anufa,5.292583684337441
+Bernoulli NB,surprise,3,char__actur,5.292583684337441
+Bernoulli NB,surprise,4,word__well did,5.292583684337441
+Bernoulli NB,surprise,5,char__nuf,5.292583684337441
+Bernoulli NB,surprise,6,char__ners.,5.292583684337441
+Bernoulli NB,surprise,7,char__anuf,5.292583684337441
+Bernoulli NB,surprise,8,char__nufac,5.292583684337441
+Bernoulli NB,surprise,9,word__you laugh,5.292583684337441
+Bernoulli NB,surprise,10,char__factu,5.292583684337441
+Bernoulli NB,surprise,11,char__ufact,5.292583684337441
+Bernoulli NB,surprise,12,char__ufac,5.292583684337441
+Bernoulli NB,surprise,13,word__was shocking,5.292583684337441
+Bernoulli NB,surprise,14,char__manuf,5.292583684337441
+Bernoulli NB,surprise,15,word__police manufacture,4.928783268991546
+Bernoulli NB,surprise,16,char__#half,4.928783268991546
+Bernoulli NB,surprise,17,char__firew,4.928783268991546
+Bernoulli NB,surprise,18,word__finale halfamill,4.928783268991546
+Bernoulli NB,surprise,19,word__snacole bb18,4.928783268991546
+Bernoulli NB,surprise,20,word__snacole,4.928783268991546
+Bernoulli NB,trust,1,word__are always,5.304427647436258
+Bernoulli NB,trust,2,word__your god,5.304427647436258
+Bernoulli NB,trust,3,word__gavinbarwellmp,4.940595810743371
+Bernoulli NB,trust,4,char__johnc,4.940595810743371
+Bernoulli NB,trust,5,word__both you,4.940595810743371
+Bernoulli NB,trust,6,word__joyous peaceful,4.940595810743371
+Bernoulli NB,trust,7,char__oach_,4.940595810743371
+Bernoulli NB,trust,8,word__while converting,4.940595810743371
+Bernoulli NB,trust,9,word__brown nosing,4.940595810743371
+Bernoulli NB,trust,10,char__llieg,4.940595810743371
+Bernoulli NB,trust,11,char__sewo,4.940595810743371
+Bernoulli NB,trust,12,char__sewor,4.940595810743371
+Bernoulli NB,trust,13,char__wellm,4.940595810743371
+Bernoulli NB,trust,14,char__ard2,4.940595810743371
+Bernoulli NB,trust,15,char__acnn ,4.940595810743371
+Bernoulli NB,trust,16,char__llmp,4.940595810743371
+Bernoulli NB,trust,17,char__acnn,4.940595810743371
+Bernoulli NB,trust,18,char__acn,4.940595810743371
+Bernoulli NB,trust,19,char__llmp ,4.940595810743371
+Bernoulli NB,trust,20,word__the songs,4.940595810743371
+Nearest centroid,anger,1,fuming,0.06388015075758362
+Nearest centroid,anger,2,angry,0.05678210708009952
+Nearest centroid,anger,3,people,0.05438215255164859
+Nearest centroid,anger,4,anger,0.05125833137911556
+Nearest centroid,anger,5,fucking,0.047535873855239455
+Nearest centroid,anger,6,rage,0.045433250692871435
+Nearest centroid,anger,7,awful,0.04219177162581133
+Nearest centroid,anger,8,terrible,0.038947854924791456
+Nearest centroid,anger,9,bully,0.03658188862649418
+Nearest centroid,anger,10,revenge,0.03555689524173675
+Nearest centroid,anger,11,offended,0.03525584615738684
+Nearest centroid,anger,12,furious,0.032423113186957335
+Nearest centroid,anger,13,me,0.032100518706574654
+Nearest centroid,anger,14,horrible,0.03207522836944485
+Nearest centroid,anger,15,fuck,0.03172549272978746
+Nearest centroid,anger,16,shit,0.031203882242327976
+Nearest centroid,anger,17,no,0.03028488732366861
+Nearest centroid,anger,18,hate,0.030034818578533518
+Nearest centroid,anger,19,why,0.02961989610635017
+Nearest centroid,anger,20,outrage,0.029397793801410707
+Nearest centroid,anticipation,1,start,0.04707950308004409
+Nearest centroid,anticipation,2,blues,0.04477523163873779
+Nearest centroid,anticipation,3,to,0.04421640227009002
+Nearest centroid,anticipation,4,for,0.043317787041620565
+Nearest centroid,anticipation,5,if,0.031209552332186058
+Nearest centroid,anticipation,6,animated,0.029101840578283224
+Nearest centroid,anticipation,7,wait,0.028995699195399596
+Nearest centroid,anticipation,8,be,0.028908587278307668
+Nearest centroid,anticipation,9,in,0.028626357784274914
+Nearest centroid,anticipation,10,ll,0.028271914071137917
+Nearest centroid,anticipation,11,would,0.027357088018127543
+Nearest centroid,anticipation,12,will,0.026156904885374976
+Nearest centroid,anticipation,13,forward,0.025651295814079537
+Nearest centroid,anticipation,14,want,0.02479511274938883
+Nearest centroid,anticipation,15,next,0.02459731688857928
+Nearest centroid,anticipation,16,new,0.023269672676194758
+Nearest centroid,anticipation,17,watch,0.022964765501462092
+Nearest centroid,anticipation,18,looking,0.02225241928824486
+Nearest centroid,anticipation,19,tonight,0.022014217906587693
+Nearest centroid,anticipation,20,or,0.02197230392749732
+Nearest centroid,disgust,1,people,0.05389832734008945
+Nearest centroid,disgust,2,awful,0.049436762546732946
+Nearest centroid,disgust,3,fuming,0.04469316460171485
+Nearest centroid,disgust,4,terrible,0.03934697809986894
+Nearest centroid,disgust,5,angry,0.03687235466733854
+Nearest centroid,disgust,6,fucking,0.03612521792704981
+Nearest centroid,disgust,7,horrible,0.03611278994418585
+Nearest centroid,disgust,8,that,0.033362404385700456
+Nearest centroid,disgust,9,why,0.0333427197228571
+Nearest centroid,disgust,10,is,0.03261535980709179
+Nearest centroid,disgust,11,on,0.030943167193828114
+Nearest centroid,disgust,12,they,0.029801909947554252
+Nearest centroid,disgust,13,fuck,0.02979804240928957
+Nearest centroid,disgust,14,hate,0.029607471481300583
+Nearest centroid,disgust,15,like,0.02941374296306637
+Nearest centroid,disgust,16,offended,0.02932935435210829
+Nearest centroid,disgust,17,shit,0.029282432497193027
+Nearest centroid,disgust,18,bully,0.028644610784235393
+Nearest centroid,disgust,19,me,0.028427974290639604
+Nearest centroid,disgust,20,bitter,0.025498721304806293
+Nearest centroid,fear,1,nervous,0.12001591341040632
+Nearest centroid,fear,2,anxiety,0.11887795712509644
+Nearest centroid,fear,3,nightmare,0.10907375903572704
+Nearest centroid,fear,4,fear,0.10464014042912674
+Nearest centroid,fear,5,horror,0.0836703421143484
+Nearest centroid,fear,6,terrorism,0.08324225742012967
+Nearest centroid,fear,7,panic,0.08172492319121333
+Nearest centroid,fear,8,afraid,0.07900549083308696
+Nearest centroid,fear,9,terror,0.07871148233607402
+Nearest centroid,fear,10,scare,0.0542417324884854
+Nearest centroid,fear,11,scared,0.040598009705045505
+Nearest centroid,fear,12,of,0.03872453098072959
+Nearest centroid,fear,13,pakistan,0.038284992695504234
+Nearest centroid,fear,14,dread,0.03721868510672463
+Nearest centroid,fear,15,afraid of,0.03628983558101225
+Nearest centroid,fear,16,horrific,0.02928323218616726
+Nearest centroid,fear,17,attacks,0.027317983999738622
+Nearest centroid,fear,18,in,0.02693610404539809
+Nearest centroid,fear,19,horrible,0.0250532169744829
+Nearest centroid,fear,20,movie,0.0241261637679806
+Nearest centroid,joy,1,happy,0.0733724539585527
+Nearest centroid,joy,2,love,0.048823663109831494
+Nearest centroid,joy,3,hilarious,0.04599298922714719
+Nearest centroid,joy,4,day,0.043171235051109765
+Nearest centroid,joy,5,smile,0.04089991348922353
+Nearest centroid,joy,6,amazing,0.039166652676829845
+Nearest centroid,joy,7,lol,0.03664583714541173
+Nearest centroid,joy,8,lively,0.03630620569638884
+Nearest centroid,joy,9,watch this,0.03309350128476423
+Nearest centroid,joy,10,good,0.032979979649746916
+Nearest centroid,joy,11,this amazing,0.03204185026210095
+Nearest centroid,joy,12,musically,0.03183841310792708
+Nearest centroid,joy,13,amazing live,0.031587815428483136
+Nearest centroid,joy,14,ly,0.031587815428483136
+Nearest centroid,joy,15,ly broadcast,0.031587815428483136
+Nearest centroid,joy,16,broadcast by,0.031587815428483136
+Nearest centroid,joy,17,live ly,0.031587815428483136
+Nearest centroid,joy,18,broadcast,0.031183913446265647
+Nearest centroid,joy,19,watch,0.031064351069291327
+Nearest centroid,joy,20,laughter,0.030728218850092807
+Nearest centroid,love,1,love,0.2614793426338118
+Nearest centroid,love,2,happy,0.13513236490227543
+Nearest centroid,love,3,smile,0.08333657285198318
+Nearest centroid,love,4,birthday,0.06586966259251853
+Nearest centroid,love,5,you,0.06552978128419457
+Nearest centroid,love,6,smiling,0.06477147326660024
+Nearest centroid,love,7,happy birthday,0.05383219902801299
+Nearest centroid,love,8,love you,0.05374184594046476
+Nearest centroid,love,9,beautiful,0.05055913658645667
+Nearest centroid,love,10,thanks,0.05017986121259052
+Nearest centroid,love,11,laughter,0.04850026493166398
+Nearest centroid,love,12,awe,0.048302873592146404
+Nearest centroid,love,13,cheery,0.045470958121083
+Nearest centroid,love,14,amazing,0.04468018887272597
+Nearest centroid,love,15,breezy,0.03915889084348689
+Nearest centroid,love,16,cheer,0.03710870000948874
+Nearest centroid,love,17,glee,0.037028669856370044
+Nearest centroid,love,18,thank,0.03589811122250947
+Nearest centroid,love,19,thank you,0.035617398085331306
+Nearest centroid,love,20,playful,0.03552323876168064
+Nearest centroid,optimism,1,happy,0.06021495547814331
+Nearest centroid,optimism,2,optimism,0.056933296046631915
+Nearest centroid,optimism,3,you,0.05545598445718769
+Nearest centroid,optimism,4,good,0.0498289859111196
+Nearest centroid,optimism,5,be,0.042570281078427544
+Nearest centroid,optimism,6,smile,0.041892115403549986
+Nearest centroid,optimism,7,day,0.033387156103913525
+Nearest centroid,optimism,8,it,0.03211852133879903
+Nearest centroid,optimism,9,love,0.03162654463067791
+Nearest centroid,optimism,10,your,0.03092167716032758
+Nearest centroid,optimism,11,life,0.029113343209903095
+Nearest centroid,optimism,12,smiling,0.02796873921425489
+Nearest centroid,optimism,13,cheerful,0.025563235652724267
+Nearest centroid,optimism,14,to,0.024884672106962796
+Nearest centroid,optimism,15,success,0.022893405062530174
+Nearest centroid,optimism,16,lively,0.022888697375598517
+Nearest centroid,optimism,17,laughter,0.02256774819668816
+Nearest centroid,optimism,18,rejoice,0.022505624500706447
+Nearest centroid,optimism,19,best,0.022025681395017108
+Nearest centroid,optimism,20,sober,0.021317892221332305
+Nearest centroid,pessimism,1,sad,0.1047970249022652
+Nearest centroid,pessimism,2,depression,0.08638980500332025
+Nearest centroid,pessimism,3,depressing,0.0737526292485277
+Nearest centroid,pessimism,4,sadness,0.06049224891333632
+Nearest centroid,pessimism,5,lost,0.043760250515498506
+Nearest centroid,pessimism,6,my,0.04166519253204798
+Nearest centroid,pessimism,7,feeling,0.04109672998682556
+Nearest centroid,pessimism,8,depress,0.040374502198179785
+Nearest centroid,pessimism,9,nervous,0.03864351179384795
+Nearest centroid,pessimism,10,don,0.03801550228304405
+Nearest centroid,pessimism,11,pessimist,0.03469708418431644
+Nearest centroid,pessimism,12,but,0.031759221731238296
+Nearest centroid,pessimism,13,life,0.02886387089305989
+Nearest centroid,pessimism,14,unhappy,0.028678414457283405
+Nearest centroid,pessimism,15,and,0.02863142257178722
+Nearest centroid,pessimism,16,sadly,0.02834622445787806
+Nearest centroid,pessimism,17,my life,0.026488201911306186
+Nearest centroid,pessimism,18,gloomy,0.025283129392883713
+Nearest centroid,pessimism,19,have,0.02477487999866798
+Nearest centroid,pessimism,20,too,0.02463417959564028
+Nearest centroid,sadness,1,sad,0.0873591938277831
+Nearest centroid,sadness,2,sadness,0.06914135877986859
+Nearest centroid,sadness,3,depression,0.06638000994183961
+Nearest centroid,sadness,4,my,0.0650443817120708
+Nearest centroid,sadness,5,depressing,0.05671482302062628
+Nearest centroid,sadness,6,lost,0.052282645504003585
+Nearest centroid,sadness,7,unhappy,0.04280803947285887
+Nearest centroid,sadness,8,sadly,0.03842646833182982
+Nearest centroid,sadness,9,no,0.030286711651691292
+Nearest centroid,sadness,10,me,0.02579647086231207
+Nearest centroid,sadness,11,it,0.02514807770193042
+Nearest centroid,sadness,12,mourn,0.02514392870371565
+Nearest centroid,sadness,13,when,0.02493646353989795
+Nearest centroid,sadness,14,grim,0.024795663232092056
+Nearest centroid,sadness,15,so,0.024341578693108462
+Nearest centroid,sadness,16,depress,0.023727282594547774
+Nearest centroid,sadness,17,despair,0.023374850476119986
+Nearest centroid,sadness,18,now,0.02297670672661973
+Nearest centroid,sadness,19,gloomy,0.022292506749644066
+Nearest centroid,sadness,20,can,0.02193608953758748
+Nearest centroid,surprise,1,shocking,0.30755026758285325
+Nearest centroid,surprise,2,did,0.058864769932229694
+Nearest centroid,surprise,3,hilarious,0.053415555170479516
+Nearest centroid,surprise,4,was,0.05228823321180015
+Nearest centroid,surprise,5,amazing,0.04945211033897998
+Nearest centroid,surprise,6,wow,0.04680331288221229
+Nearest centroid,surprise,7,watch,0.044750180500495965
+Nearest centroid,surprise,8,by,0.04083366164585442
+Nearest centroid,surprise,9,that,0.04053257983623798
+Nearest centroid,surprise,10,live ly,0.03783712538382068
+Nearest centroid,surprise,11,broadcast by,0.03783712538382068
+Nearest centroid,surprise,12,ly,0.03783712538382068
+Nearest centroid,surprise,13,ly broadcast,0.03783712538382068
+Nearest centroid,surprise,14,amazing live,0.03783712538382068
+Nearest centroid,surprise,15,broadcast,0.03741416926140802
+Nearest centroid,surprise,16,watch this,0.03639083621221997
+Nearest centroid,surprise,17,this amazing,0.03615757995584842
+Nearest centroid,surprise,18,is shocking,0.0356202549573895
+Nearest centroid,surprise,19,la,0.035191959114050646
+Nearest centroid,surprise,20,exhilarating,0.03500144477731676
+Nearest centroid,trust,1,you,0.08448280334811431
+Nearest centroid,trust,2,your,0.06165373823176065
+Nearest centroid,trust,3,god,0.04736752015862505
+Nearest centroid,trust,4,good,0.046789220027784996
+Nearest centroid,trust,5,faith,0.04385405533096139
+Nearest centroid,trust,6,worry,0.0389297430227686
+Nearest centroid,trust,7,accept,0.03725494239493634
+Nearest centroid,trust,8,accept the,0.035372235075561344
+Nearest centroid,trust,9,the challenges,0.035372235075561344
+Nearest centroid,trust,10,challenges so,0.035372235075561344
+Nearest centroid,trust,11,victory,0.03529509312441402
+Nearest centroid,trust,12,of victory,0.034484162378514135
+Nearest centroid,trust,13,exhilaration of,0.033738410293062855
+Nearest centroid,trust,14,that you,0.03336545659464278
+Nearest centroid,trust,15,the exhilaration,0.033054819155476485
+Nearest centroid,trust,16,discouraged,0.032852954799538446
+Nearest centroid,trust,17,strong,0.03250326811618161
+Nearest centroid,trust,18,fear,0.03247121550057831
+Nearest centroid,trust,19,optimism,0.031395001085791636
+Nearest centroid,trust,20,challenges,0.03131693441269939
+Logistic regression,anger,1,word__anger,3.424112297735744
+Logistic regression,anger,2,word__angry,2.693712713156814
+Logistic regression,anger,3,word__rage,2.435956647705869
+Logistic regression,anger,4,word__fuming,2.3645239657729022
+Logistic regression,anger,5,word__bully,2.2074289400157237
+Logistic regression,anger,6,word__shit,2.1866137750421126
+Logistic regression,anger,7,word__revenge,2.0987923207451376
+Logistic regression,anger,8,word__awful,2.0614268841804515
+Logistic regression,anger,9,word__terrible,2.023852696351634
+Logistic regression,anger,10,word__offended,1.8881315937843235
+Logistic regression,anger,11,word__hate,1.8368541059324028
+Logistic regression,anger,12,word__fucking,1.8367204315088324
+Logistic regression,anger,13,word__furious,1.8226916788482013
+Logistic regression,anger,14,word__fury,1.8062160495712956
+Logistic regression,anger,15,char__ fu,1.768355604624877
+Logistic regression,anger,16,word__raging,1.7450371937936953
+Logistic regression,anger,17,word__bitter,1.7371794471953446
+Logistic regression,anger,18,word__outrage,1.6359342941175488
+Logistic regression,anger,19,char__ang,1.5863947922828863
+Logistic regression,anger,20,word__ass,1.5529516009290638
+Logistic regression,anticipation,1,word__start,1.6491554699292177
+Logistic regression,anticipation,2,word__about this,1.468481140069343
+Logistic regression,anticipation,3,word__for,1.3643925669513548
+Logistic regression,anticipation,4,word__animated,1.3408851913179525
+Logistic regression,anticipation,5,word__watch,1.3092445202649121
+Logistic regression,anticipation,6,word__are you,1.231424706530458
+Logistic regression,anticipation,7,word__wait,1.2306683680682287
+Logistic regression,anticipation,8,word__in that,1.2024054437558669
+Logistic regression,anticipation,9,word__fright,1.1635978129887314
+Logistic regression,anticipation,10,char__nce,1.147141643920137
+Logistic regression,anticipation,11,word__spry,1.1260216454898864
+Logistic regression,anticipation,12,word__you think,1.1233209958686232
+Logistic regression,anticipation,13,word__ll,1.1098407360836924
+Logistic regression,anticipation,14,word__then,1.0946217322008853
+Logistic regression,anticipation,15,word__the best,1.0895564931245647
+Logistic regression,anticipation,16,word__forward,1.0873741265717003
+Logistic regression,anticipation,17,word__heyday,1.079098099445601
+Logistic regression,anticipation,18,word__once,1.064772874066295
+Logistic regression,anticipation,19,word__imagine,1.0447291083125532
+Logistic regression,anticipation,20,word__gordon,1.041785655649632
+Logistic regression,disgust,1,word__awful,2.439524517638368
+Logistic regression,disgust,2,word__shit,2.0039368281725607
+Logistic regression,disgust,3,word__hate,1.8678515064145433
+Logistic regression,disgust,4,word__terrible,1.6297410266854693
+Logistic regression,disgust,5,word__bully,1.4937103180298652
+Logistic regression,disgust,6,word__trump,1.4262601077296213
+Logistic regression,disgust,7,word__offended,1.4155335067838244
+Logistic regression,disgust,8,word__why,1.4127921317434209
+Logistic regression,disgust,9,word__fuck,1.3994374805430314
+Logistic regression,disgust,10,word__bitter,1.3882981797767044
+Logistic regression,disgust,11,word__furious,1.3798478698748584
+Logistic regression,disgust,12,word__ass,1.359605565195844
+Logistic regression,disgust,13,char__rri,1.3346727305233117
+Logistic regression,disgust,14,word__horrible,1.3207668437618898
+Logistic regression,disgust,15,word__angry,1.3008578413821401
+Logistic regression,disgust,16,char__ fu,1.2738222240266945
+Logistic regression,disgust,17,char__fu,1.255366313255661
+Logistic regression,disgust,18,word__anger,1.2370335528938816
+Logistic regression,disgust,19,word__insult,1.2332172961273298
+Logistic regression,disgust,20,char__ck,1.1933453086326147
+Logistic regression,fear,1,word__fear,4.90425698342907
+Logistic regression,fear,2,word__panic,3.801252980407346
+Logistic regression,fear,3,word__nervous,3.6462918145541736
+Logistic regression,fear,4,word__anxiety,3.3286721123883676
+Logistic regression,fear,5,word__nightmare,3.2343485522994313
+Logistic regression,fear,6,word__afraid,3.2005868709423324
+Logistic regression,fear,7,word__horror,2.728128670710277
+Logistic regression,fear,8,word__terrorism,2.715882358491116
+Logistic regression,fear,9,word__scare,2.6187323231288886
+Logistic regression,fear,10,char__rr,2.5628932003718803
+Logistic regression,fear,11,word__terror,2.488121684328962
+Logistic regression,fear,12,char__fear,2.4817391760713696
+Logistic regression,fear,13,char__fea,2.4470632042820655
+Logistic regression,fear,14,char__rror,2.440698596080416
+Logistic regression,fear,15,char__ror,2.4329632539599966
+Logistic regression,fear,16,char__rro,2.375183247948564
+Logistic regression,fear,17,word__dread,2.364466595680775
+Logistic regression,fear,18,char__orr,2.1919285017149197
+Logistic regression,fear,19,char__horr,1.919661062048317
+Logistic regression,fear,20,word__scared,1.7921419876362283
+Logistic regression,joy,1,word__happy,3.6312852713401407
+Logistic regression,joy,2,word__lol,2.8077017800794777
+Logistic regression,joy,3,word__love,2.551017605638665
+Logistic regression,joy,4,word__hilarious,2.170934140772481
+Logistic regression,joy,5,word__fun,2.0735698472635833
+Logistic regression,joy,6,word__smile,2.026963863279189
+Logistic regression,joy,7,word__delight,2.0009942122108955
+Logistic regression,joy,8,word__great,1.9779134133361773
+Logistic regression,joy,9,word__smiling,1.9645606186613287
+Logistic regression,joy,10,char__jo,1.9386783960266125
+Logistic regression,joy,11,char__! ,1.9094965207428587
+Logistic regression,joy,12,word__laughter,1.7019443707710393
+Logistic regression,joy,13,word__elated,1.5951806100261163
+Logistic regression,joy,14,word__rejoice,1.5691462889175591
+Logistic regression,joy,15,word__amazing,1.5120391259752102
+Logistic regression,joy,16,word__lively,1.5086116690777345
+Logistic regression,joy,17,word__thanks,1.4766474540342673
+Logistic regression,joy,18,char__la,1.4734624666912068
+Logistic regression,joy,19,char__😂 ,1.4567708837161335
+Logistic regression,joy,20,char__lo,1.429671721152192
+Logistic regression,love,1,word__love,6.014189085732598
+Logistic regression,love,2,word__happy,3.2112240955943103
+Logistic regression,love,3,char__lov,3.0765762339169385
+Logistic regression,love,4,char__ lov,2.8308052176892162
+Logistic regression,love,5,char__love,2.8057257693186415
+Logistic regression,love,6,char__ love,2.5676458685211814
+Logistic regression,love,7,char__love ,2.48813663404687
+Logistic regression,love,8,char__ove ,2.324117292688913
+Logistic regression,love,9,word__thanks,1.9551506171937034
+Logistic regression,love,10,char__ov,1.8890513935778213
+Logistic regression,love,11,word__smiling,1.8849544642427685
+Logistic regression,love,12,char__ove,1.8511895084333523
+Logistic regression,love,13,char__lo,1.7319290354842531
+Logistic regression,love,14,word__smile,1.7310596727730911
+Logistic regression,love,15,word__beautiful,1.663744273637589
+Logistic regression,love,16,word__my,1.6348097268651216
+Logistic regression,love,17,word__cheery,1.5772984728825747
+Logistic regression,love,18,word__heart,1.5490186154026442
+Logistic regression,love,19,char__ lo,1.516925504410504
+Logistic regression,love,20,word__playful,1.4922867198574363
+Logistic regression,optimism,1,word__happy,2.4359436612281256
+Logistic regression,optimism,2,word__optimism,2.2722399754069458
+Logistic regression,optimism,3,word__good,1.8885939911575256
+Logistic regression,optimism,4,word__worry,1.658408694561517
+Logistic regression,optimism,5,word__smiling,1.5926684081225069
+Logistic regression,optimism,6,"char__, ",1.4269233913697739
+Logistic regression,optimism,7,char__jo,1.3708619720074338
+Logistic regression,optimism,8,word__delight,1.3697527892036916
+Logistic regression,optimism,9,word__best,1.322116921151099
+Logistic regression,optimism,10,word__it,1.3172499159136706
+Logistic regression,optimism,11,word__out of,1.3167946205826366
+Logistic regression,optimism,12,word__smile,1.3132213622451425
+Logistic regression,optimism,13,word__start,1.3001169883019217
+Logistic regression,optimism,14,char__! ,1.299179254703381
+Logistic regression,optimism,15,word__love,1.2766967482096188
+Logistic regression,optimism,16,word__god,1.2677949655442924
+Logistic regression,optimism,17,word__bright,1.2478155768567525
+Logistic regression,optimism,18,word__to my,1.2400130638696556
+Logistic regression,optimism,19,word__our,1.2373111101110428
+Logistic regression,optimism,20,word__rejoice,1.2333119591802508
+Logistic regression,pessimism,1,word__sad,3.4730379926285075
+Logistic regression,pessimism,2,char__sad,2.13040754928309
+Logistic regression,pessimism,3,word__pessimist,1.6953071625363774
+Logistic regression,pessimism,4,word__nervous,1.6397970584804578
+Logistic regression,pessimism,5,word__unhappy,1.4320259665537733
+Logistic regression,pessimism,6,word__feeling,1.415223468168152
+Logistic regression,pessimism,7,char__ #sad,1.3772153506913984
+Logistic regression,pessimism,8,word__sadly,1.3648455485719535
+Logistic regression,pessimism,9,char__sad ,1.3622143165203513
+Logistic regression,pessimism,10,char__#sad,1.3588709506927343
+Logistic regression,pessimism,11,word__how,1.3511140364085528
+Logistic regression,pessimism,12,word__to be,1.3334067555356226
+Logistic regression,pessimism,13,word__lost,1.3289592659119807
+Logistic regression,pessimism,14,word__death,1.317024904146762
+Logistic regression,pessimism,15,word__depressing,1.2955525156878767
+Logistic regression,pessimism,16,char__ #sa,1.2900014013189776
+Logistic regression,pessimism,17,char__epr,1.2858385137868704
+Logistic regression,pessimism,18,word__dread,1.284999151043072
+Logistic regression,pessimism,19,char__#sa,1.272445195878602
+Logistic regression,pessimism,20,word__depression,1.250140685540153
+Logistic regression,sadness,1,word__sad,4.430179433939975
+Logistic regression,sadness,2,char__sad,3.149408277021586
+Logistic regression,sadness,3,word__unhappy,2.7180769504181455
+Logistic regression,sadness,4,word__sadness,2.5261763254376968
+Logistic regression,sadness,5,word__sadly,2.4393036837897384
+Logistic regression,sadness,6,word__lost,2.0978576777149884
+Logistic regression,sadness,7,word__depression,2.0502066714282656
+Logistic regression,sadness,8,char__ sad,1.9403183611028532
+Logistic regression,sadness,9,word__depressing,1.886625299180458
+Logistic regression,sadness,10,word__grim,1.8337043455705244
+Logistic regression,sadness,11,word__miss,1.822527810909058
+Logistic regression,sadness,12,char__sa,1.7723641324439243
+Logistic regression,sadness,13,word__despair,1.6809274839915451
+Logistic regression,sadness,14,char__ad,1.6210104666711245
+Logistic regression,sadness,15,char__ad ,1.5835549187681266
+Logistic regression,sadness,16,char__sad ,1.5793337489350578
+Logistic regression,sadness,17,word__mourn,1.5724451795250696
+Logistic regression,sadness,18,char__#sad,1.5683111487418782
+Logistic regression,sadness,19,char__ #sad,1.5598036623683535
+Logistic regression,sadness,20,char__epres,1.5007060500296794
+Logistic regression,surprise,1,word__shocking,5.354416680760691
+Logistic regression,surprise,2,char__hoc,2.5669712886939213
+Logistic regression,surprise,3,char__hock,2.3391259378484897
+Logistic regression,surprise,4,char__shoc,2.246475213346211
+Logistic regression,surprise,5,char__shock,2.246475213346211
+Logistic regression,surprise,6,word__wow,2.1722201613364387
+Logistic regression,surprise,7,char__hocki,2.026548340708087
+Logistic regression,surprise,8,char__ockin,1.987664514653932
+Logistic regression,surprise,9,char__ocki,1.9694569950263736
+Logistic regression,surprise,10,word__did,1.9364148219349577
+Logistic regression,surprise,11,word__la,1.9023614329762428
+Logistic regression,surprise,12,word__seen,1.689408354197339
+Logistic regression,surprise,13,word__concern,1.6383530479609234
+Logistic regression,surprise,14,char__#shoc,1.6057429169162747
+Logistic regression,surprise,15,char__ock,1.5997881098488091
+Logistic regression,surprise,16,word__breathless,1.5050815243945568
+Logistic regression,surprise,17,word__in awe,1.5025011529454029
+Logistic regression,surprise,18,word__omg,1.5024437013393834
+Logistic regression,surprise,19,word__imagine,1.498586332179429
+Logistic regression,surprise,20,char__#sho,1.4981009106889782
+Logistic regression,trust,1,word__what lively,1.7251872202655607
+Logistic regression,trust,2,word__faith,1.616826247868568
+Logistic regression,trust,3,word__god,1.532241247522943
+Logistic regression,trust,4,word__it it,1.512339228389232
+Logistic regression,trust,5,word__worry,1.5053983119611307
+Logistic regression,trust,6,word__all your,1.4698460299799934
+Logistic regression,trust,7,word__start,1.369342389523657
+Logistic regression,trust,8,word__trust,1.3623042493084676
+Logistic regression,trust,9,word__good,1.3410089459313235
+Logistic regression,trust,10,word__awe miss,1.3386972989141896
+Logistic regression,trust,11,word__strong,1.3305678888447376
+Logistic regression,trust,12,word__and we,1.3201332482807853
+Logistic regression,trust,13,word__action,1.3093643892193065
+Logistic regression,trust,14,word__peace,1.3085813659922592
+Logistic regression,trust,15,word__is,1.2798679392285608
+Logistic regression,trust,16,word__are always,1.2534880386036642
+Logistic regression,trust,17,word__you,1.2369974201025025
+Logistic regression,trust,18,word__terrific,1.2280618173157267
+Logistic regression,trust,19,word__ll,1.226872360022699
+Logistic regression,trust,20,word__is my,1.199375142149043
