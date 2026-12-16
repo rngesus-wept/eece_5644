@@ -29,7 +29,7 @@ Shared files at the top level:
 | SVM on word unigrams (official baseline) | 0.438 | 0.572 | 0.482 |
 | SVM, tuned thresholds (capped) | 0.478 | 0.601 | 0.459 |
 | TF-IDF combined model | 0.565 | 0.666 | 0.507 |
-| BiLSTM | *pending* | *pending* | *pending* |
+| BiLSTM (two layers, tuned, no reweighting) | 0.563 | 0.676 | 0.522 |
 | Fine-tuned RoBERTa (tuned) | **0.604** | **0.720** | **0.579** |
 
 All scores are on the 3,259 test tweets. The chart is drawn by [`figures/make_comparison.py`](figures/make_comparison.py); to update it, fill in the numbers at the top of that file and run it.
