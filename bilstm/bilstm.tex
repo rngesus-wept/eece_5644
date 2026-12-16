@@ -236,10 +236,11 @@ Specifically, the runs proceeded in this order:
     tokenizer (\(1 \times 8\) runs), so that the embedding-library comparison
     holds the tokenizer fixed.
   \end{itemize}
-\item The fresh-seed replication: each combination of \{default configuration, a
-  three-factor combination determined from the above\} \(\times\) \{with,
-  without\} class-based reweighting \(\times\) \{Wikipedia-GloVe,
-  Twitter-GloVe\} (\(8 \times 8\) runs).
+\item Replication of total learnings on fresh seeds: each combination of
+  \{default configuration, a four-factor combination determined from the above
+  runs\} \(\times\) \{with, without\} class-based reweighting \(\times\)
+  \{Wikipedia-GloVe, Twitter-GloVe\} \(\times\) \{one-layer, two-layer\}
+  (\(16 \times 8\) runs).
 \end{enumerate}
 
 \subsection{Results and Analysis}
@@ -591,6 +592,21 @@ six least common. In particular, the recall of ``surprise'' and ``trust'' drops
 to less than 10\%, even as precision is improved (i.e. the unweighted model
 guesses ``surprise'' pretty rarely, though when it does it's more sure about it
 than it would be with the weights).
+
+\subsubsection{Joint runs}
+
+We have now established what we believe is a solid set of hyperparameters, along
+with a few other configurations that have a major effect on the performance of
+the model, particularly the Jaccard score we'll use to compare with other
+methods. To finish up, we present \(2 \times 2 \times 2 \times 2\) configurations for comparison:
+\vspace{-6pt}
+\begin{itemize}
+\item default parameters vs (batch size 16, learning rate \(3 \times 10^{-3}\),
+  dropout 0.5, hidden layer size 256);
+\item with vs without class-based loss reweighting;
+\item Wikipedia-GloVe vs Twitter-GloVe; and
+\item one BiLSTM layer vs two BiLSTM layers.
+\end{itemize}
 
 \subsubsection{AI Usage Disclosure}
 

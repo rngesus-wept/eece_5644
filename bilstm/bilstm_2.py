@@ -84,14 +84,7 @@ DIGIT_WORDS = {
     '8th': 'eighth', '9th': 'ninth', '10th': 'tenth',
 }
 def tokenize(text, version=2):
-    """Split an input text into pieces. This is just a split; no embedding math yet.
-
-    The tokenizer changed by adding statements only, so each version replays a
-    prefix of the current ones. Version 1 is the original (through y'all
-    expansion and token extraction); version 2 adds the digit and ordinal map
-    (years -> "year", cardinals and ordinals spelled out, leftover bare
-    numerals dropped).
-    """
+    """Split an input text into pieces. This is just a split; no embedding math yet."""
     text = text.lower()
     text = re.sub(r"https?://\S+|www\.\S+|pic\.twitter\.com/\S+", " ", text)
     text = re.sub(r"[#@]", " ", text)
