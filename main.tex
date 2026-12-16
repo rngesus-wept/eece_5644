@@ -17,32 +17,117 @@
 \maketitle
 
 \begin{abstract}
-%% I pulled this from Yogesh's Google doc at 5 PM on Friday. Make sure it gets
-%% updated if there are additional changes on that end.
-Sentiment analysis usually reduces text to positive, negative or neutral, but
-people express a much richer range of emotions, often several at once. We study
-multi-label emotion classification on the English portion of the SemEval-2018
-Task 1 E-c dataset (6,838 training, 886 validation and 3,259 test tweets). We
-reduce its 11 emotions to the eight basic emotions in the inner circle of
-Plutchik's wheel: anger, anticipation, disgust, fear, joy, sadness, surprise and
-trust. We compare four families of models on the same splits. The first is
-classical machine learning: an SVM on word unigrams (the official baseline), and
-logistic regression and linear SVMs on TF-IDF features. The second is a
-recurrent network: a BiLSTM. The third is fine-tuned transformers: BERT,
-RoBERTa, the Twitter-pretrained TimeLM model, and a SpanEmo-style model that
-adds the emotion names to the input and a loss that uses correlations between
-emotions. The fourth is large language models prompted with zero or a few
-examples. We tune hyperparameters for each model on the validation set and
-choose a separate decision threshold for each emotion to handle the rarest
-classes, surprise and trust, which each appear in only about 5\% of tweets. We
-report Jaccard accuracy, the official metric, along with micro-F1 and macro-F1.
-[The best model, X, reached a Jaccard accuracy of X and a macro-F1 of X on the
-  test set.] [Fine-tuned transformers beat the classical baselines by X points,
-  and few-shot LLMs scored X.] [The hardest emotions were X and X, which were
-  most often confused with X.] These results show how much each step from
-classical models to transformers and LLMs adds for fine-grained emotion
-detection, and where current models still fall short.
+  Sentiment analysis often reduces text to positive, negative, or neutral, but
+  people express a richer range of emotions, sometimes several at once. We study
+  multi-label emotion classification on the English portion of the SemEval-2018
+  Task 1 E-c dataset, containing 6,838 training, 886 validation, and 3,259 test
+  tweets labeled across eleven emotions. We compare classical machine-learning
+  models: unigram SVM, TF-IDF classifiers, with BiLSTM, and a fine-tuned RoBERTa
+  model. Hyperparameters and decision thresholds are selected using validation
+  data, and performance is evaluated with Jaccard accuracy, micro-F1, and
+  macro-F1. The tuned RoBERTa model achieved the highest test Jaccard accuracy,
+  0.6042, and a macro-F1 of 0.5785. The strongest combined TF-IDF model reached
+  a Jaccard accuracy of 0.565. Although RoBERTa improved macro-F1 over its
+  baseline, its test Jaccard score was nearly unchanged. Across models, the rare
+  emotions; particularly surprise and trust remained challenging and required
+  tradeoffs against the common ones, reflecting the difficulty of classifying
+  labels with few positive examples. These results show both the gains from
+  contextual transformer models and the continuing effect of label imbalance on
+  fine-grained emotion classification.
 \end{abstract}
+
+\section{Introduction}
+
+Sentiment analysis as a machine learning task often reduces text expressivity to
+a single polarity: positive, negative, or neutral. Writing can easily be richer
+than that, though. A post can be angry, hopeful, or wistful; it can carry more
+than one of these at once; or it can carry no particular emotional connotation
+at all. Emotion classification targets this finer measurement, and because
+emotions are not mutually exclusive, the task is naturally multi-label: a
+classifier outputs a set of emotions per text rather than one class. In a
+multi-label context, we also have to measure success very specifically.
+Predicting two out of three emotions, or adding one that doesn't belong, is
+neither correct nor entirely wrong, so evaluation has to score partial overlap
+between sets.
+
+Our task is the English portion of SemEval-2018 Task 1, subtask
+E-c~\citep{mohammad2018semeval}, which asks exactly this of tweets: label each
+with any of eleven emotions (anger, anticipation, disgust, fear, joy, love,
+optimism, pessimism, sadness, surprise, and trust) or use no labels at all to
+indicate neutrality. The official split of the dataset gives 6,838 training, 886
+validation, and 3,259 test tweets, with an average of about 2.4 emotions per
+tweet. To evaluate models we look to Jaccard accuracy, which is the overlap
+between the predicted and actual label sets, averaged per tweet. We also report
+micro-F1, which aggregates over all label decisions and is dominated by the
+frequent emotions; and macro-F1, which averages per emotion and therefore gives
+the rare ones equal weight to the more common ones.
+
+This last metric is especially important due to the representation skew in the
+dataset. The three most common emotions (anger, disgust, and joy) each appear in
+36--38\% of training tweets, while surprise and trust appear in about 5\% each.
+A model that scores respectably on Jaccard accuracy might still say very little
+about the rare emotions. Several of our experiments observe exactly this
+tension: the class-balancing tricks that help a model catch rare emotions hurt
+the tweet-level metric, and tuning that raises the tweet-level metric can
+silence signal from the rare emotions. Emotion classification therefore requires
+us to represent text well enough to distinguish emotions that might overlap in
+vocabulary, and choose a separating point on imbalanced labels. We treat the
+latter distinction as an important part of the task.
+
+We compare four model families on the same data, the same splits, and the same
+metrics: an SVM over word unigrams, reimplementing the task's official baseline
+\citep{mohammad2018semeval}; classical TF-IDF classifiers (naive Bayes, logistic
+regression, and a stacked combination in the spirit of
+\citealp{wang2012baselines}); a BiLSTM over pretrained GloVe embeddings
+\citep{hochreiter1997lstm,graves2005bilstm,pennington2014glove}; and a
+fine-tuned RoBERTa encoder \citep{liu2019roberta}. Our goal here is simply to
+measure how much each step on that path improves above the last. The specific
+tuning for each model family was decided separately, with only the common goal
+to maximize Jaccard. The scope is chosen based on recent surveys suggesting that
+large language models don't dominate smaller tuned models on tasks like these
+\citep{zhang2024sentiment}. In fact, the strongest SemEval-2018 systems won with
+task-specific tuning of comparatively small models
+\citep{meisheri2018tcs,baziotis2018ntuaslp}; for a small fixed dataset, the
+question is how much modeling sophistication the data can support.
+
+The four model types land in a clear order. The fine-tuned RoBERTa model leads
+on the official metric (test Jaccard 0.6042) and on micro-F1, with the strongest
+TF-IDF combination model at 0.565, the BiLSTM at 0.559, and the tuned SVM at
+0.478 after per-emotion threshold tuning. Despite the difference in outcomes,
+the experiments have some things in common. Each model type met the same
+trade-off between tweet-level and rare-emotion performance with a different
+lever. Jaccard-tuned SVM thresholds starved the rare emotions until threshold
+caps requiring every emotion to stay predicted bought most of the gain back at a
+macro-F1 cost, and per-emotion TF-IDF thresholds raised macro-F1 only by
+lowering Jaccard. Dropping the BiLSTM's rare-class loss weights was its largest
+measured effect (+0.046 Jaccard on all eight seeds), with macro-F1 falling
+exactly where the weights were aimed. RoBERTa, which had no such lever, shows
+the other side: its hyperparameter search lifted macro-F1 substantially (0.546
+to 0.579 on test) while Jaccard barely moved, and surprise and trust (F1 0.203
+and 0.114) remained far below the common emotions.
+
+The rest of the paper reports each model family in turn. Section~\ref{sec:svm}
+covers the unigram SVM baseline, its kernel comparison, and per-emotion
+threshold tuning; the sections after it cover the TF-IDF classifiers and the
+combined model, the BiLSTM and its embedding and class-weighting ablations, and
+the fine-tuned RoBERTa pipeline with its hyperparameter search. Each section is
+self-contained about its own model, and all four report the same three metrics
+on the same test split.
+
+\subsection{Individual Attribution}
+
+Margaret Lee worked on the SVM section and experimentation, and handled the
+video editing for the presentation.
+
+Avika Khemuka worked on the TF-IDF section and experimentation, and provided
+insight on possible project directions.
+
+Charles Tam worked on the BiLSTM section and experimentation as well as paper
+compilation and code management.
+
+Yogesh Satish Jethani worked on the RoBERTa section and experimentation,
+suggested some directions for the project, and handled the data provision and
+workthrough for the team.
 
 \pagebreak
 \input{svm_baseline/svm_baseline}
@@ -52,6 +137,31 @@ detection, and where current models still fall short.
 \input{bilstm/bilstm}
 \pagebreak
 \input{roberta_application/semeval_roberta_report}
+
+\section{Conclusion}
+
+This study compared four approaches to multi-label emotion classification on
+SemEval-2018 Task 1: a unigram SVM, TF-IDF classifiers, a BiLSTM, and fine-tuned
+RoBERTa. The SVM baseline reached a test Jaccard of 0.438; capped per-emotion
+threshold tuning raised it to 0.478, while its macro-F1 fell from 0.482 to
+0.459. The combined TF-IDF model achieved a Jaccard of 0.565 and micro-F1 of
+0.666; logistic regression had the highest macro-F1 among the single TF-IDF
+classifiers at 0.519. The best BiLSTM configuration reached a Jaccard of 0.5542
+and micro-F1 of 0.6714, with macro-F1 of 0.5166. RoBERTa achieved the strongest
+overall scores reported: test Jaccard of 0.6042, micro-F1 of 0.7202, and
+macro-F1 of 0.5785.
+
+The results show that model rankings depend on the metric. RoBERTa had the
+highest observed scores across all three aggregate measures, but hyperparameter
+tuning barely changed its test Jaccard, from 0.6039 to 0.6042, while improving
+macro-F1 from 0.5457 to 0.5785. For the BiLSTM, removing class-based loss
+weighting improved Jaccard and micro-F1 but lowered macro-F1; SVM threshold
+tuning likewise improved Jaccard while reducing macro-F1. Across the
+experiments, rare emotions such as surprise and trust remained challenging.
+Taken together, the results favor RoBERTa on the reported test metrics, while
+also showing that aggregate performance can conceal uneven results across
+emotion labels.
+
 
 \bibliographystyle{plainnat}
 \bibliography{biblio}
