@@ -18,7 +18,7 @@ Cutoffs are chosen on cross-validated scores from the TRAINING set only, so
 validation stays an honest check and test is still scored once per variant.
 
     python prepare_data.py                          # once, from the repo root
-    python margaret_svm_baseline/svm_unigram.py     # extra deps: pip install nltk
+    python svm_baseline/svm_unigram.py     # extra deps: pip install nltk
 """
 from semeval_data import EMOTIONS, evaluate, load_splits
 import argparse

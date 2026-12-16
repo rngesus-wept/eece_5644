@@ -125,7 +125,7 @@ df = ds["train"].to_pandas()           # pandas, if you prefer
 |--------------------------------------------|--------------------------------------------|
 | `prepare_data.py` (rebuilds the data)      | `semeval2018_task1/` (`.arrow`, zip, cache)  |
 | `semeval_data.py` (loader + metrics)       | `SemEval2018-Task1-all-data/` (raw `.txt`) |
-| `tfidf_baseline.py` and other model code   | `spanemo_data/`, `out/` (checkpoints)      |
+| Model code (one folder per method)         | `spanemo_data/`, `out/` (checkpoints)      |
 | `DATA_GUIDE.md`, `main.tex`, ...           | `.DS_Store`, `__pycache__/`                |
 
 Cite the dataset in the paper (`mohammad2018semeval` is already in `biblio.tex`),
