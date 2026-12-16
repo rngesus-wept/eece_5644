@@ -92,7 +92,7 @@ question is how much modeling sophistication the data can support.
 
 The four model types land in a clear order. The fine-tuned RoBERTa model leads
 on the official metric (test Jaccard 0.6042) and on micro-F1, with the strongest
-TF-IDF combination model at 0.565, the BiLSTM at 0.559, and the tuned SVM at
+TF-IDF combination model at 0.565, the BiLSTM at 0.563, and the tuned SVM at
 0.478 after per-emotion threshold tuning. Despite the difference in outcomes,
 the experiments have some things in common. Each model type met the same
 trade-off between tweet-level and rare-emotion performance with a different
@@ -146,10 +146,29 @@ RoBERTa. The SVM baseline reached a test Jaccard of 0.438; capped per-emotion
 threshold tuning raised it to 0.478, while its macro-F1 fell from 0.482 to
 0.459. The combined TF-IDF model achieved a Jaccard of 0.565 and micro-F1 of
 0.666; logistic regression had the highest macro-F1 among the single TF-IDF
-classifiers at 0.519. The best BiLSTM configuration reached a Jaccard of 0.5542
-and micro-F1 of 0.6714, with macro-F1 of 0.5166. RoBERTa achieved the strongest
+classifiers at 0.519. The best BiLSTM configuration reached a Jaccard of 0.5631,
+micro-F1 of 0.6761, and macro-F1 of 0.5220. RoBERTa achieved the strongest
 overall scores reported: test Jaccard of 0.6042, micro-F1 of 0.7202, and
-macro-F1 of 0.5785.
+macro-F1 of 0.5785. Table~\ref{tab:conclusion-best} collects results from the
+best configuration of each family.
+
+\begin{table}[htb]
+  \centering
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Model family (best configuration) & Jaccard & Micro F1 & Macro F1 \\
+    \midrule
+    SVM on word unigrams (official baseline) & 0.438 & 0.572 & 0.482 \\
+    SVM, per-emotion thresholds (capped) & 0.478 & 0.601 & 0.459 \\
+    TF-IDF combined model & 0.565 & 0.666 & 0.507 \\
+    BiLSTM (Twitter-GloVe, two-layer) & 0.563 & 0.676 & 0.522 \\
+    Fine-tuned RoBERTa (tuned) & \textbf{0.604} & \textbf{0.720} & \textbf{0.579} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Best reported metrics by model family on 3,259 test tweets.}
+  \label{tab:conclusion-best}
+\end{table}
 
 The results show that model rankings depend on the metric. RoBERTa had the
 highest observed scores across all three aggregate measures, but hyperparameter

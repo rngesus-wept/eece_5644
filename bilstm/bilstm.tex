@@ -211,25 +211,23 @@ Specifically, the runs proceeded in this order:
     56 epochs (i.e. peaking at epoch 41).} raised to 100:
   \begin{itemize}
   \item a one-factor-at-a-time sweep around those defaults: each other batch
-    size value (2×8 runs), each other learning rate value (4×8 runs), each other
-    dropout ratio (4×8 runs), and each other hidden width value (3×8 runs);
+    size value (3×8 runs), each other learning rate value (4×8 runs), each other
+    dropout ratio (5×8 runs), and each other hidden width value (4×8 runs);
   \item the default configuration with two BiLSTM layers instead of one
-    (\(1 \times 8\) runs). The two-layer script retains the first version of
-    the tokenizer, so its one-layer comparators are not tokenizer-matched.
+    (\(1 \times 8\) runs), and the same two-layer configuration re-run under
+    the second version of the tokenizer (\(1 \times 8\) runs), so that its
+    one-layer comparators are tokenizer-matched.
   \end{itemize}
 \item Using Twitter-GloVe, the second version of our tokenizer, class-based
   loss reweighting, and the raised epoch cap:
   \begin{itemize}
   \item the default configuration (\(1 \times 8\) runs);
-  \item five one-factor deviations: learning rate \(3 \times 10^{-3}\), batch
-    size 32, dropout 0.2, dropout 0.4, and hidden width 96 (\(5 \times 8\)
-    runs);
-    \begin{itemize}
-    \item These were the single-parameter adjustments that showed performance
-      better than the defaults.
-    \end{itemize}
+  \item eight one-factor deviations: learning rate \(3 \times 10^{-3}\),
+    batch sizes 16 and 32, dropout rates 0.2, 0.4, and 0.5, and hidden widths
+    96 and 256 (\(8 \times 8\) runs);
   \item the default configuration with two BiLSTM layers (\(1 \times 8\)
-    runs), still on the first version of the tokenizer;
+    runs), and the same two-layer configuration re-run under the second
+    version of the tokenizer (\(1 \times 8\) runs);
   \item the default configuration without class-based reweighting
     (\(1 \times 8\) runs);
   \item the Wikipedia-GloVe defaults re-run under the second version of the
@@ -237,10 +235,14 @@ Specifically, the runs proceeded in this order:
     holds the tokenizer fixed.
   \end{itemize}
 \item Replication of total learnings on fresh seeds: each combination of
-  \{default configuration, a four-factor combination determined from the above
-  runs\} \(\times\) \{with, without\} class-based reweighting \(\times\)
-  \{Wikipedia-GloVe, Twitter-GloVe\} \(\times\) \{one-layer, two-layer\}
-  (\(16 \times 8\) runs).
+  \{default configuration, a three-factor combination of its positive
+  adjustments (batch size 32, learning rate \(3 \times 10^{-3}\), dropout
+  0.4), and a four-factor combination (batch size 16, learning rate
+  \(3 \times 10^{-3}\), dropout 0.5, hidden width 256)\} \(\times\) \{with,
+  without\} class-based reweighting \(\times\) \{one-layer, two-layer\} on
+  Twitter-GloVe (\(12 \times 8\) runs); on Wikipedia-GloVe, the default
+  configuration and the three-factor combination at one layer, plus the
+  three-factor combination at two layers (\(6 \times 8\) runs).
 \end{enumerate}
 
 \subsection{Results and Analysis}
@@ -336,6 +338,7 @@ With this rough map of desirable hyperparameters in hand, we turn our attention
 to the embedding corpus.
 
 \subsubsection{Switching to Twitter-GloVe}
+\label{sss:twitter}
 
 For the next set of runs, we switched the embedding library to its
 Twitter-trained counterpart, since we hoped to get a corpus more closely aligned
@@ -445,9 +448,9 @@ did assume that the negative performance of certain hyperparameter settings
 would carry over cleanly just as the positive results have. A full replication
 would have examined those values as well.
 
-The three adjustments demonstrating improvement here -- learning rate
-\(3 \times 10^{-3}\), batch size 32, and dropout rate 0.4 -- will be carried
-forward for a combination test later.
+The positive adjustments here -- learning rate
+\(3 \times 10^{-3}\), batch sizes 16 and 32, dropout rates 0.4 and 0.5, and
+hidden width 256 -- feed the two joint combinations tested below.
 
 \subsubsection{A Two-Layer Variant (BiBiLSTM?)}
 
@@ -470,7 +473,7 @@ Tw-GloVe, two layers   & 0.5161 $\pm$ 0.0019 & 0.6375 $\pm$ 0.0017 & 0.5312 $\pm
 \bottomrule
 \end{tabular}}
 \caption{\small The two-layer variant at default hyperparameters, against both
-  embedding libraries. \(\Delta\) Jaccard and wins are relative to the WP-Glove
+  embedding libraries. \(\Delta\) Jaccard and wins are relative to the WP-GloVe
   single-layer runs.}
 \label{tab:twolayer}
 \end{table}
@@ -483,7 +486,7 @@ latter than the former. Micro F1 therefore improves by +0.0056 because it pools
 all eleven classes' decisions and counts every removed false positive, however
 rare its class.
 
-However, recall drops in nine of the elevent classes, and it is heaviest in the
+However, recall drops in nine of the eleven classes, and it is heaviest in the
 least common ones. This indicates that true positives were sacrificed in greater
 proportion for those emotions. As a result, macro F1, which weighs each class
 equally, is slightly negative from the addition of a second layer. This theme of
@@ -593,20 +596,125 @@ to less than 10\%, even as precision is improved (i.e. the unweighted model
 guesses ``surprise'' pretty rarely, though when it does it's more sure about it
 than it would be with the weights).
 
-\subsubsection{Joint runs}
+\subsubsection{Joint Configurations}
 
-We have now established what we believe is a solid set of hyperparameters, along
-with a few other configurations that have a major effect on the performance of
-the model, particularly the Jaccard score we'll use to compare with other
-methods. To finish up, we present \(2 \times 2 \times 2 \times 2\) configurations for comparison:
+We have now established a few promising hyperparameter combinations, along with
+a few other configurations that have a major effect on the performance of the
+model, particularly the Jaccard score we'll use to compare with other methods.
+To finish up, we present a number of joint configurations for comparison:
 \vspace{-6pt}
 \begin{itemize}
 \item default parameters vs (batch size 16, learning rate \(3 \times 10^{-3}\),
-  dropout 0.5, hidden layer size 256);
+  dropout 0.5, hidden layer size 256: ``combo A'') vs (batch size 32, learning
+  rate \(3 \times 10^{-3}\), dropout 0.4, hidden layer 128: ``combo B'');
 \item with vs without class-based loss reweighting;
 \item Wikipedia-GloVe vs Twitter-GloVe; and
 \item one BiLSTM layer vs two BiLSTM layers.
 \end{itemize}
+
+Table~\ref{tab:joint} reports the joint runs: every row
+is the mean over the eight fresh seeds, under the second version of the
+tokenizer and the raised epoch cap, with the run's profile given by its
+first four columns. All twelve Twitter-GloVe cells are complete. On the
+Wikipedia side we ran the one-layer defaults and combo B; the Wikipedia
+two-layer defaults and combo-A cells were dropped. The combo B runs were
+archived midway through the campaign and are reported here from their
+completed artifacts; their contents are unchanged.
+
+\begin{table}[htb]
+  \centering
+  \scalebox{0.75}{%
+\begin{tabular}{llllrrr}
+\toprule
+Configuration & Weighting & GloVe & Layers & test Jaccard & micro F1 & macro F1 \\
+\midrule
+default & with    & Twitter   & 1 & 0.5093 $\pm$ 0.0020 & 0.6336 $\pm$ 0.0014 & 0.5347 $\pm$ 0.0018 \\
+default & with    & Twitter   & 2 & 0.5119 $\pm$ 0.0021 & 0.6345 $\pm$ 0.0021 & 0.5312 $\pm$ 0.0023 \\
+default & without & Twitter   & 1 & 0.5568 $\pm$ 0.0014 & 0.6736 $\pm$ 0.0012 & 0.5194 $\pm$ 0.0020 \\
+\bfseries default & \bfseries without & \bfseries Twitter   & \bfseries 2 & \bfseries 0.5628 $\pm$ 0.0011 & \bfseries 0.6762 $\pm$ 0.0008 & \bfseries 0.5245 $\pm$ 0.0035 \\
+combo A & with    & Twitter   & 1 & 0.5178 $\pm$ 0.0017 & 0.6408 $\pm$ 0.0017 & 0.5309 $\pm$ 0.0016 \\
+combo A & with    & Twitter   & 2 & 0.5232 $\pm$ 0.0017 & 0.6458 $\pm$ 0.0013 & 0.5382 $\pm$ 0.0016 \\
+\bfseries combo A & \bfseries without & \bfseries Twitter   & \bfseries 1 & \bfseries 0.5617 $\pm$ 0.0018 & \bfseries 0.6765 $\pm$ 0.0011 & \bfseries 0.5144 $\pm$ 0.0062 \\
+combo A & without & Twitter   & 2 & 0.5585 $\pm$ 0.0025 & 0.6721 $\pm$ 0.0022 & 0.5125 $\pm$ 0.0049 \\
+combo B & with    & Twitter   & 1 & 0.5170 $\pm$ 0.0012 & 0.6405 $\pm$ 0.0010 & 0.5330 $\pm$ 0.0020 \\
+combo B & with    & Twitter   & 2 & 0.5220 $\pm$ 0.0024 & 0.6440 $\pm$ 0.0022 & 0.5353 $\pm$ 0.0030 \\
+combo B & without & Twitter   & 1 & 0.5599 $\pm$ 0.0015 & 0.6757 $\pm$ 0.0010 & 0.5149 $\pm$ 0.0079 \\
+\bfseries combo B & \bfseries without & \bfseries Twitter   & \bfseries 2 & \bfseries 0.5631 $\pm$ 0.0012 & \bfseries 0.6761 $\pm$ 0.0011 & \bfseries 0.5220 $\pm$ 0.0040 \\
+\midrule
+default & with    & Wikipedia & 1 & 0.4985 $\pm$ 0.0025 & 0.6196 $\pm$ 0.0024 & 0.5199 $\pm$ 0.0026 \\
+default & without & Wikipedia & 1 & 0.5422 $\pm$ 0.0015 & 0.6567 $\pm$ 0.0012 & 0.4968 $\pm$ 0.0033 \\
+combo B & with    & Wikipedia & 1 & 0.5043 $\pm$ 0.0015 & 0.6254 $\pm$ 0.0014 & 0.5229 $\pm$ 0.0016 \\
+combo B & with    & Wikipedia & 2 & 0.5073 $\pm$ 0.0017 & 0.6265 $\pm$ 0.0013 & 0.5202 $\pm$ 0.0028 \\
+combo B & without & Wikipedia & 1 & 0.5462 $\pm$ 0.0017 & 0.6614 $\pm$ 0.0015 & 0.5041 $\pm$ 0.0039 \\
+combo B & without & Wikipedia & 2 & 0.5460 $\pm$ 0.0017 & 0.6608 $\pm$ 0.0013 & 0.5002 $\pm$ 0.0045 \\
+\bottomrule
+\end{tabular}}
+\caption{\small The completed joint runs, profiled by configuration, weighting,
+  library, and layer count. Means with standard errors over the eight fresh
+  seeds. The default configuration trains with batch size 64, learning rate
+  \(1 \times 10^{-3}\), dropout 0.3, and hidden width 128; combo A overrides
+  these with batch size 16, learning rate \(3 \times 10^{-3}\), dropout 0.5, and
+  hidden width 256, and combo B with batch size 32, learning rate
+  \(3 \times 10^{-3}\), dropout 0.4, and hidden width 128. The three
+  leading configurations are set in bold.}
+\label{tab:joint}
+\end{table}
+
+Reweighting based on class-rarity continues to appear as a misstep. Everywhere
+we see a minimal pair that differs on that choice, the one that doesn't do it
+gets the better Jaccard average, though at the cost of some macro F1.
+
+The choice of embedding library still favors Twitter over Wikipedia, for all the
+reasons already described in Subsubsection~\ref{sss:twitter}. BiLSTM layer count
+still improves things noticeably if we're using Twitter-GloVe, but barely helps
+(or is even bad) if we're using Wikipedia-GloVe.
+
+With regards to hyperparameters, the less dramatic change (combo B) seems to
+beat out combo A much of the time, though both do better than the original
+default values. Still, the leading configurations are within a few thousandths
+of each other's Jaccard scores, so the difference may be due to noise. In the
+end, we report our strongest configuration as a \textbf{two-layer BiLSTM (128
+  hidden units per direction, final-state readout)} over frozen
+\textbf{200-dimensional Twitter-GloVe embeddings}, trained at \textbf{learning
+  rate \(3 \times 10^{-3}\), batch size 32, and dropout 0.4, without class-based
+  loss reweighting}, under the second version of our tokenizer, for at most 100
+epochs with early stopping and a validation-swept shared threshold. Its mean
+results over the eight fresh seeds are:
+\begin{itemize}
+\item test Jaccard \(0.5631 \pm 0.0012\), the official metric;
+\item micro-F1 \(0.6761 \pm 0.0011\);
+\item macro-F1 \(0.5220 \pm 0.0040\).
+\end{itemize}
+With that result in hand, we now turn to the comparison with the other methods.
+
+\subsubsection{Comparison with Other Methods}
+
+Our strongest joint configuration gets a mean test Jaccard of 0.5631 over the
+eight fresh seeds. The strongest result from the TF-IDF family is a combined
+model: an ensemble of logistic regression and naive Bayes classifiers over
+TF-IDF features with character 2--5 grams. It reports a test Jaccard of 0.5650.
+
+\begin{table}[htb]
+  \centering
+  \scalebox{0.9}{%
+\begin{tabular}{lrrr}
+\toprule
+Model & test Jaccard & micro F1 & macro F1 \\
+\midrule
+BiLSTM (combo B, 2 layers, unweighted) & 0.5631 $\pm$ 0.0012 & 0.6761 $\pm$ 0.0011 & 0.5220 $\pm$ 0.0040 \\
+TF-IDF combined stack                  & 0.5650 (0.5541--0.5758) & 0.6658 & 0.5074 \\
+TF-IDF single naive Bayes (strongest single) & 0.5092 (0.4998--0.5194) & 0.6280 & 0.4526 \\
+\bottomrule
+\end{tabular}}
+\caption{\small The strongest configurations of the two model families. The
+  intervals for each family are computed over different sources of variation and
+  should not be compared.}
+\label{tab:comparison}
+\end{table}
+
+The Jaccard gap of 0.0019 that sits inside the TF-IDF reported interval, which
+we read as a tie with their point estimate narrowly ahead. TF-IDF wins on
+official Jaccard, while BiLSTM leads on micro and macro F1.
 
 \subsubsection{AI Usage Disclosure}
 
