@@ -584,11 +584,13 @@ trust        &  153 & 18.15 & \highlight[white]{0.1196} & \highlight[green]{0.31
 \label{tab:peremotion}
 \end{table}
 
-We can see that recall of less-represented emotions benefits greatly from the
-use of class-based weighting; without it, recall of those classes collapses to
-less than 10\%, even as precision is improved (i.e. the unweighted model guesses
-``surprise'' pretty rarely, though when it does it's more sure about it than it
-would be with the weights).
+In general, the effect of using or not using the weighting has a clean separator
+based on frequency. When we remove it, nine classes benefit in precision, and
+they are the nine least common; six classes suffer in recall, and they are the
+six least common. In particular, the recall of ``surprise'' and ``trust'' drops
+to less than 10\%, even as precision is improved (i.e. the unweighted model
+guesses ``surprise'' pretty rarely, though when it does it's more sure about it
+than it would be with the weights).
 
 \subsubsection{AI Usage Disclosure}
 
