@@ -8,7 +8,7 @@
 \label{sec:svm}
 
 For our baseline, we reimplemented the official baseline of SemEval-2018 Task 1,
-subtask E-c \citep{mohammad2018semeval}, which the task paper only describes as
+subtask E-c~\citep{mohammad2018semeval}, which the task paper only describes as
 ``a baseline SVM system using just word unigrams as features.'' Our
 implementation trains a linear SVM per emotion using scikit-learn's LinearSVC
 \citep{pedregosa2011scikit, fan2008liblinear} on binary unigram features, with
@@ -17,7 +17,7 @@ classification.
 
 Prior to feature extraction, we preprocessed the data by replacing URLs and user
 mentions with placeholder tokens and tokenizing each tweet with NLTK's
-TweetTokenizer \citep{bird2009nltk}. We then built binary bag-of-words features
+TweetTokenizer~\citep{bird2009nltk}. We then built binary bag-of-words features
 with scikit-learn's CountVectorizer, discarding words appearing in less than two
 training tweets.
 
@@ -25,7 +25,7 @@ With this model, we ran three experiments. First, we swept the regularization
 parameter $C$ on a log scale and selected the value with the highest validation
 Jaccard, the official task metric. Second, to explore whether a nonlinear
 decision boundary would improve our metrics, we compared our linear SVM with
-kernel SVMs \citep{chang2011libsvm}: an RBF kernel over varying combinations of
+kernel SVMs~\citep{chang2011libsvm}: an RBF kernel over varying combinations of
 $C$ and $\gamma$ values, and a degree-2 polynomial kernel over $C$, evaluated on
 the validation set. Third, we optimized our final linear model by tuning the
 decision thresholds for each emotion to maximize mean Jaccard, based on 5-fold
@@ -43,7 +43,7 @@ of 0. Our validation Jaccard peaks at 0.443 at $C = 0.03$. We retrained the
 model with this $C$ value on the training set, and evaluated it on the test set,
 for a test Jaccard of 0.438, micro-F1 of 0.572 and macro-F1 of 0.482. The
 official SVM-unigram baseline reports a test Jaccard of 0.442 and micro-F1 of
-0.570 \citep[Table~11]{mohammad2018semeval}, so our implementation aligns
+0.570~\citep[Table~11]{mohammad2018semeval}, so our implementation aligns
 closely. We had a higher macro-F1 result (0.482 vs.\ 0.443), potentially due to
 the balanced class weights, although the task paper does not outline the
 settings of the baseline. This model is our baseline that we try to improve upon
@@ -163,6 +163,6 @@ test Jaccard to 0.479, but at the cost of the rarest emotions. Capping the
 thresholds kept most of that gain (Jaccard 0.478, micro-F1 0.601) while reducing
 the loss in macro-F1 (0.459).
 
-\paragraph{AI attribution.} The code for this section was generated
-with Claude (Anthropic), under my direction in designing and leading the three
+\paragraph{AI attribution.} The code for this section was generated with Claude
+(Anthropic), under Margaret's direction in designing and leading the three
 experiments for improving the SVM baseline.
